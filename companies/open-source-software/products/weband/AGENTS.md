@@ -31,6 +31,7 @@
 ## 二、硬件与资料
 
 - **现有开发板**：SF32LB52-DevKit-Nano，已通过 USB Type-C 接入本机，枚举为 CH340 串口 `/dev/ttyUSB0`（`1a86:7523`，稳定别名 `/dev/serial/by-id/usb-1a86_USB_Serial-if00-port0`），当前用户在 `dialout` 组，串口下载通路已用 `sftool` 只读验证通过。
+- **V1 台架板串口**（2026-12-02 核对）：V1 板现在用另一个适配器，枚举为 `/dev/ttyACM0`（`1a86:55d3`），稳定别名 `/dev/serial/by-id/usb-1a86_USB_Single_Serial_5CE4144358-if00`。V1 实测、采样脚本用这个别名；上面 Nano 的别名只对 Nano 有效，别名不存在时先 `ls /dev/serial/by-id/` 确认。
 - **板型已确认**：`sf32lb52-nano_n16r16`（芯片 SF32LB52JUD6，16 MB NOR + 16 MB PSRAM），依据是用户购买信息。`sftool` 的地址探测不能区分容量，没有用它作判据；若上板行为与 16 MB PSRAM 不符，再以芯片丝印复核。
 - **串口控制台**：`uart1`，波特率 **1000000**（构建配置 `CONFIG_RT_SERIAL_DEFAULT_BAUDRATE`），连接命令 `python3 -m serial.tools.miniterm --rts 0 --dtr 0 --eol CR /dev/serial/by-id/usb-1a86_USB_Serial-if00-port0 1000000`（pyserial 3.5，装在用户目录），退出按 `Ctrl+]`。
   - **不要用 `screen`**：本板 RTS 接复位，`screen` 打开串口时会拉有效 RTS 且无法关闭，芯片被一直按在复位里，表现为"回车没反应"（实测 RTS 有效时 0 字节输出，释放后正常出 `msh />`）。
