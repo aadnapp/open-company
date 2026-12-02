@@ -14,6 +14,7 @@ inclusion: manual
 - 进度以各产品目录下的 `goal.md`(当前目标与结案条件)和 `handoff.md`(现状、等待项、证据索引)为准。`.munk/now.md` 与 `goals/index.md` 是 Munk 运行时文件,Kiro 下不维护,缺失不算卡点。
 - 判断"长期无进展"时看 `handoff.md` 的「最近更新」日期;超过 3 天未更新的产品列入督办清单。
 - 各角色当天做了什么,先读 `~/.local/state/open-company/digests/<当天日期>/*.md`(每个角色一份,含预检次数、出错时段、Agent 运行与结论),不要再自己去翻原始日志。
+- 证据校对(任务第 3 步):Weband 的证据在 `/home/whole/data/reawork/weband/evidence/`(`NNNN_*/README.md` 与 `digest.md`),用 `ls`、`grep -l '待办<编号>'` 按待办编号查,再读命中的 README 结果段;只读不改。待办清单用 `grep -n '^- 待办[0-9]' handoff.md` 取。产品仓库或 `evidence/` 不存在就记「无证据可校对」。
 - 对公司级 `AGENTS.md` 的修改只作为候选写进 digest,由用户确认后再改。
 - `digest.md` 当普通文件写在工作目录下。
 

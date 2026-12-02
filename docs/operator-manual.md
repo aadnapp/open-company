@@ -82,6 +82,8 @@ cd /home/whole/data/src/open-company/scripts/report && python3 build_digests.py 
 - `companies/open-source-software/products/weband/goal.md`：目标、里程碑、结案条件
 - `companies/open-source-software/products/weband/handoff.md`：现状、等待项、下一步、证据索引，顶部写「最近更新」日期。每次改它都要同时回看「待办清单」和「等待项」（规则见 `.kiro/steering/activity-log.md`），否则报告的产品待办会过期
 
+晚间盘点另做证据校对（2026-12-02 起）：把待办清单的状态和 Weband `evidence/` 对一遍，「证据已够、状态没改」「状态说完成、证据不支持」「说明过期」「证据没人认领」四类不一致写进 `companies/open-source-software/projects/daily-patrol/digest.md`，不自动改 `handoff.md`。看到后确认哪几条要改，再让 Agent 改。规则见公司 `AGENTS.md` 第十节。
+
 ---
 
 ## 3. 环境与凭据
