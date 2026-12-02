@@ -330,7 +330,7 @@ def read_products():
         if not (pdir / "Productfile.yaml").exists() or pdir.name in TEMPLATE_PRODUCTS:
             continue
         p = {"id": pdir.name, "milestones": [], "waiting": [], "updated": None,
-             "todos": [], "todo_items": [], "status_text": "", "done_features": [], "has_goal": (pdir / "goal.md").exists(), "has_handoff": (pdir / "handoff.md").exists()}
+             "todos": [], "todo_items": [], "todo_cats": [], "status_text": "", "done_features": [], "has_goal": (pdir / "goal.md").exists(), "has_handoff": (pdir / "handoff.md").exists()}
         if p["has_goal"]:
             for line in (pdir / "goal.md").read_text(encoding="utf-8").splitlines():
                 cells = [c.strip() for c in line.strip().strip("|").split("|")]
@@ -357,11 +357,17 @@ def read_products():
             p["status_text"] = m.group(1) if m else ""
             m = re.search(r"^## *待办清单.*?\n(.*?)(?=^## |\Z)", text, re.M | re.S)
             if m:
+                cat = ""
                 for l in m.group(1).splitlines():
+                    hm = re.match(r"###\s+(.+?)\s*$", l)
+                    if hm:
+                        cat = hm.group(1)
+                        continue
                     mm = re.match(r"\s*-\s*(?:待办(\d+)\s*)?\[(高|中|低)\]\[([^\]]+)\]\s*(.*)$", l)
                     if mm:
                         num, pr, st, tx = mm.groups()
                         p["todo_items"].append((pr, st, tx, int(num) if num else None))
+                        p["todo_cats"].append(cat)
             # 没有「待办清单」时的兜底：「下一步」一节里没有划掉、没写「已完成」的条目（含缩进的子条目）；调研记录之后不再收
             m = re.search(r"^## *下一步.*?\n(.*?)(?=^## |\Z)", text, re.M | re.S)
             if m:
@@ -668,9 +674,26 @@ def todo_block(p, activity=()):
                 % (len(p["todos"]), warn, lis))
     cnt = {k: sum(1 for i in items if i[0] == k) for k in "高中低"}
     head = "".join('<span class="tag %s">%s %d</span> ' % (PRIO_CLASS[k], k, cnt[k]) for k in "高中低" if cnt[k])
-    rows = "".join('<li class="p-%s"><b class="num">%s</b> <span class="tag %s">%s</span> <span class="st">%s</span> %s</li>'
-                   % (PRIO_CLASS[pr], "待办%d" % num if num else "", PRIO_CLASS[pr], esc(pr), esc(st), esc(tx))
-                   for pr, st, tx, num in items)
+    def _li(it):
+        pr, st, tx, num = it
+        return ('<li class="p-%s"><b class="num">%s</b> <span class="tag %s">%s</span> <span class="st">%s</span> %s</li>'
+                % (PRIO_CLASS[pr], "待办%d" % num if num else "", PRIO_CLASS[pr], esc(pr), esc(st), esc(tx)))
+    cats = p.get("todo_cats") or [""] * len(items)
+    order = []
+    for c in cats:
+        if c not in order:
+            order.append(c)
+    if len(order) > 1 or order[0]:
+        rows = ""
+        for c in order:
+            grp = [it for it, cc in zip(items, cats) if cc == c]
+            rows += '</ul><h5 class="todo-cat">%s <span class="badge">%d</span></h5><ul>%s' % (
+                esc(c or "其他"), len(grp), "".join(_li(it) for it in grp))
+        rows = rows[len('</ul>'):] if rows.startswith('</ul>') else rows
+        return ('<div class="todo"><h4 class="todo-h">待办 <span class="badge">%d</span> %s'
+                '<small>来源 handoff.md「待办清单」，按类别分组，类内高优先在前</small></h4>%s%s</ul></div>'
+                % (len(items), head, warn, rows))
+    rows = "".join(_li(it) for it in items)
     return ('<div class="todo"><h4 class="todo-h">待办 <span class="badge">%d</span> %s'
             '<small>来源 handoff.md「待办清单」，高优先在前</small></h4>%s<ul>%s</ul></div>' % (len(items), head, warn, rows))
 
@@ -754,7 +777,7 @@ th{background:#eef1f4} td ul{margin:2px 0 2px 16px;padding:0} code{font-size:12p
 .chat-card p{margin:4px 0} .chat-card details{margin-top:6px} .chat-card summary{cursor:pointer;color:#2f6fdb;font-size:13px}
 .legend span{display:inline-block;margin-right:14px;font-size:13px} .legend i{display:inline-block;width:12px;height:12px;margin-right:4px;vertical-align:-1px}
 .todo{margin-top:12px;padding:8px 12px;border:2px solid #d64545;border-radius:6px;background:#fff6f6}
-.todo-h{font-size:16px;color:#111;margin:0 0 6px} .todo-h small{margin-left:8px}
+.todo-cat{font-size:14px;color:#111;margin:10px 0 2px;border-left:3px solid #888;padding-left:6px} .todo-h{font-size:16px;color:#111;margin:0 0 6px} .todo-h small{margin-left:8px}
 .badge{display:inline-block;min-width:22px;text-align:center;padding:1px 8px;border-radius:11px;background:#d64545;color:#fff;font-size:14px}
 .todo ul{list-style:none;margin:0;padding:0} .todo li{font-size:14px;padding:4px 0;border-bottom:1px dotted #e3c9c9}
 .done{margin-top:12px;border-top:1px solid #ddd;padding-top:6px} .done ul ul{margin:2px 0 6px 18px;font-size:13px;color:#444}
