@@ -228,7 +228,7 @@ cd /home/whole/data/reawork/weband
 scripts/build.sh                                   # 默认编 hello_world，板 sf32lb52-weband
 scripts/build.sh <工程目录> sf32lb52-weband          # 编其它 SCons 工程
 ```
-`build.sh` 会检查 SDK 是否在固定 commit `87d5700a`，不在就拒绝编译。产物在 `<工程目录>/build_sf32lb52-weband_hcpu/`。
+`build.sh` 会检查 SDK 是否在固定 commit `87d5700a`，不在就拒绝编译。之后会把 Weband 仓库 `patches/sifli-sdk/*.patch` 逐个打到 SDK 工作区（已打上的跳过，打不上就停止），所以 `git -C sifli-sdk status` 会显示被补丁改过的文件，这是正常的；要还原 SDK 用 `git -C sifli-sdk apply -R <补丁>`。产物在 `<工程目录>/build_sf32lb52-weband_hcpu/`。
 
 V1 固件（`app/project`，板 `sf32lb52-weband-v1`）有两种构建，两者唯一的差异是广播名（2026-11-20 用户定）：
 ```bash
