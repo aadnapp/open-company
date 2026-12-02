@@ -14,7 +14,7 @@
 **结案条件（2026-11-18 用户定）**：用原版 App 在真机上完成：发现并连接 → 配对 → 鉴权 → 状态显示 → 录音同步 → 解绑，全程无报错，串口日志与 App 现象留证。验收用 oppo 手机 + App 1.4.0。
 
 **状态：结案条件已全部通过（2026-11-18，Weband `evidence/0046_v1_app_interop/`）**，但板上跑的是台架版，见遗留。重新绑定后"正在验证设备"循环约 10 分钟的问题已修（App 1.4.0 鉴权后等 `device_features`），关开蓝牙后约 1.4 s 进入已连接。
-- 用户决定：`hw`=1；`fw_version`（`1.15.35`）与电量字段同参考设备；App 下载到升级包后设备不升级（App 发的 `arm_ota` 回 `denied`，升级包开头即被拒）。
+- 用户决定：`hw`=1；`fw_version`（`1.15.35`）与电量字段同参考设备（**已被取代**：同日 Weband `68a9010` 把默认改为 `hw`=2、`fw_version` 取自 `VERSION`（2.15.35 起），原因是原版 App 只对 `hw`=2 且 `caps` 含 `button_pair` 走按键配对，`hw`=1 一律要输码而 Weband 无屏；2026-12-02 用户再次确认 `hw`=2 表示参考设备 v2。以代码 `app/src/mb_proto.h` 为准）；App 下载到升级包后设备不升级（App 发的 `arm_ota` 回 `denied`，升级包开头即被拒）。
 - 为互通补的固件改动（已推送 Weband `origin/main` = `73447b6`，含后来补的 `device_features`）：`device_status`；广播带服务 UUID `…ef0`；新增 App 写命令用的控制特征 `…ef2`；广播名前缀可由本地构建覆盖（用户要求用参考设备的名字前缀，名字不入库）。
 - 遗留：
   1. 板上现跑正式版 Weband `5b192fd`（2026-11-23，`0090_v1_no_link_enc_repair_over_idea/`，广播 `Weband-XXXX`，已推送 `origin/main`）。此前（2026-11-18）跑的是开发版 main.bin `7c8be8e9…`（`0050_v1_dev_hw2_default/`）。
@@ -23,8 +23,8 @@
      - 影响（2026-11-19 更正）：原版 App 的配对方式由 `hw` 与 `caps` 决定。`hw=1` 时只发输码，所以报 `hw=1` 的正式版不能用原版 App 配对；现在默认报 `hw=2` 且 `caps` 含 `button_pair`，原版 App 发 `button_confirm`，已实测配对通过（`evidence/0048_v1_hw2_button_pair/`、`0049_v1_hw2_full_check/`），jadx 核对了判定逻辑（见阶段 2 差异分析）。输码配对现在两个版本都不支持（2026-11-20）。
      - BLE 链路加密（2026-11-23 用户定方案 A）：不要求加密、连接时不发安全请求，与原厂 V1 一致（`evidence/0089_v1_factory_no_link_encryption/`）；此前每部没有系统绑定的新手机都会弹 Android 配对框、不点就超时。Weband `5b192fd`，V1 实测新手机按键配对通过、不弹框（`0090`）。同一提交里双击清配对改为优先于灵感录音。
      - 已定：正式版收到输码方式的 `pair_begin` 回明确拒绝（`unsupported_method`），见上，`6db9588`。
-  2b. **待办：设备能力（`device_features` 的 `caps`）（2026-11-18 用户加入）**。2026-11-19 已核对三项协议与工作量（`refdevice-files/analysis/caps-night-storage-skip.md`）：`transfer_skip` 小、`storage_clear` 中、`night_schedule` 大；`transfer_skip` 已做完（Nano 台架通过、V1 小时队列台架 20/20，待合入 `main`）；用户 2026-11-19 定 `storage_clear`、`night_schedule` 都做，2026-11-20 都已在 V1 真机验证通过（见 `handoff.md`、Weband `evidence/0062_v1_name_clear_night/`）；`caps` 现含 `button_pair`、`transfer_skip`、`storage_clear`、`night_schedule`，`wallpaper_persist`、`ota_session` 不做。现在回空列表 `[]`（App 1.4.0 没有 `transfer_skip` 时直接放行）。V1 固件声明 5 项：`night_schedule`（夜间计划）、`storage_clear`（清空存储）、`transfer_skip`（跳过传输）、`wallpaper_persist`（壁纸保存，Weband 无屏，可能不做）、`ota_session`（OTA 会话）。每项做完再加进列表；各自的命令格式要从 V1 固件字符串与 App 1.4.0 核对。依据：V1 `{"type":"device_features","protocol_version":2,"caps":%s}`；App 缺 `transfer_skip` 时提示"当前固件无法恢复跳过记录"。
-  3. App 升级入口未实测（App 内置 v1 包 `1.15.31` < `1.15.35`，预期提示"已是最新"）。
+  2b. **待办：设备能力（`device_features` 的 `caps`）（2026-11-18 用户加入）**。2026-11-19 已核对三项协议与工作量（`refdevice-files/analysis/caps-night-storage-skip.md`）：`transfer_skip` 小、`storage_clear` 中、`night_schedule` 大；`transfer_skip` 已做完（Nano 台架通过、V1 小时队列台架 20/20，待合入 `main`）；用户 2026-11-19 定 `storage_clear`、`night_schedule` 都做，2026-11-20 都已在 V1 真机验证通过（见 `handoff.md`、Weband `evidence/0062_v1_name_clear_night/`）；`caps` 现含 `button_pair`、`transfer_skip`、`storage_clear`、`night_schedule`，`wallpaper_persist` 不做；`ota_session` 2026-12-02 起在待办49/50 做（见 `handoff.md`）。现在回空列表 `[]`（App 1.4.0 没有 `transfer_skip` 时直接放行）。V1 固件声明 5 项：`night_schedule`（夜间计划）、`storage_clear`（清空存储）、`transfer_skip`（跳过传输）、`wallpaper_persist`（壁纸保存，Weband 无屏，可能不做）、`ota_session`（OTA 会话）。每项做完再加进列表；各自的命令格式要从 V1 固件字符串与 App 1.4.0 核对。依据：V1 `{"type":"device_features","protocol_version":2,"caps":%s}`；App 缺 `transfer_skip` 时提示"当前固件无法恢复跳过记录"。
+  3. App 升级入口未实测（App 内置 v1 包 `1.15.31` < `1.15.35`，预期提示"已是最新"；现在 `hw`=2，App 比较的是它自带的 v2 包 2.15.35，`fw_version` 不低于它才显示"已是最新"）。
   3b. 录音按小时一个文件（2026-11-19 用户要求，与参考设备一致）：已合入 `main`（`01a195e` + 修复 `6ce68e5`，2026-11-23 核对已推送），主机单测与 V1 正式版编译通过。**Nano 实测通过（2026-11-19，Weband `evidence/0057_nano_hourly_rec/`）**：原版 App 1.4.0 一次连接收下 217 个文件（旧 `.ogg` 与小时文件，含 `file_spans`），0 error，文件间空档 6–32 ms（原约 3.4 s）；跨整点封口、热重启续写、清理正常。实测中修了两个缺陷：`file_spans` 帧类型错（App 回 error 并反复重连）、一个旧文件读失败就停传全部旧文件；缺陷期间空间不足，删了 10 个未同步的旧录音。未测：安静小时的空文件、App 同步时状态是否还跳（用户暂不看）、V1 上的 SD NAND、断电续写与休眠保时（Nano 复位即断电）。V1 未烧这一版。
   4. `runtime_hours`（开机小时）、`rec_gap_ms`（固定 0）、电量曲线是自有定义。
 
@@ -44,7 +44,7 @@
      - **`hw=2` 下其余步骤复测通过（2026-11-18，`evidence/0049_v1_hw2_full_check/`）**：重连鉴权（3 次）、录音同步（38 段）、状态显示（充电中 55%、`v2.15.35`）、升级入口（只显示"已是最新"，内置包更旧）、解绑、按键重新配对（一次单击即成）。
      - 按键：加了调试日志（抖动、40 ms 以下按压、`WEBAND_KEY_DEBUG=1` 时记每次按下松开）。复测 5 次单击（180–360 ms）全部识别，1 次 20 ms 回弹被正确忽略；上次"第一次单击没反应"未复现。App 不显示按键提示文案，原因未查。
      - **新发现缺陷（未修）**：单击开灵感录音偶发立即被判超时关闭。推断是主循环先取时间、开录时再取时间，`now - start` 为负后无符号回绕。
-  2. 1.5.0 能在线拿到比 1.15.35 新的固件并发起 OTA；固件对 App 的 `arm_ota` 一律回 `denied`，已能挡住；不声明 `ota_session`。建议在 1.5.0 上实测升级入口。
+  2. 1.5.0 能在线拿到比 1.15.35 新的固件并发起 OTA；固件对 App 的 `arm_ota`（不带 `"client":"weband"`）一律回 `denied`，已能挡住；`ota_session` 在待办50（FW-2，分支 `fw-ota-session`）里开始做，合入前仍不声明。建议在 1.5.0 上实测升级入口。
   3. `storage_clear`、`transfer_skip`、`night_schedule` 不声明时原版 App 对应功能不可用，按需排期（遗留 2b）；`buzzer_config` 因无蜂鸣器不做。
 
 **结案条件（草案，待用户确认）**：自制 App 在真机上完成：发现并连接 → 配对（按键确认）→ 鉴权 → 状态显示 → 录音同步与播放 → 解绑 → OTA，全程无报错，串口日志与 App 现象留证（`evidence/NNNN_app_repro/`）。
