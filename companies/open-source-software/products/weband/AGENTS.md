@@ -135,3 +135,11 @@
    - 推荐哪一个和理由（可以没有推荐，但要说明为什么）。
 3. 用户选定后，把决定和日期写进 `handoff.md` 对应待办，必要时补进本文件。
 例:待办18 充满后插着不回充(2026-12-02)。先查到原厂做法(vbat high 后 10 s 重开、每次插电最多 3 次、拔插清零),再给出"照原厂 / 低于回充线才重开 / 不补电"和"轮询寄存器 / 独立定时器 / SDK 钩子补丁"两组选项及各自的等待时间、电池寿命影响、是否改 SDK,用户选定照原厂 + SDK 补丁 2a。
+
+## 十、烧录前核对板子与串口（2026-12-03）
+起因：2026-12-03 给 V1 烧板内电池日志固件时，照操作手册示例用了 `/dev/ttyUSB0`，那是 DevKit-Nano 的口，V1 镜像写进了 Nano，Nano 之后不启动，原来的临时版镜像也没保留（Weband `evidence/0157_batt_onboard_log/`）。
+- 本机两块板的串口：**V1 台架板** `/dev/serial/by-id/usb-1a86_USB_Single_Serial_5CE4144358-if00` → `/dev/ttyACM0`；**DevKit-Nano** `/dev/serial/by-id/usb-1a86_USB_Serial-if00-port0` → `/dev/ttyUSB0`。sftool 不接受 by-id 路径，要先 `readlink -f` 解析成 `/dev/tty*` 再传。
+- 烧录前先在该口发 `fw`，看构建串和开机日志确认是目标板（V1 有 `I/batt main: boot vbat=`，Nano 有 `no SD NAND (sd0)`），再烧。板子不应答时，用最近一次证据里的端口记录核对，不照手册示例默认值。
+- 镜像的板级配置必须与目标板一致：V1 用 `build_sf32lb52-weband-v1_hcpu`，Nano 用 `build_sf32lb52-weband_hcpu`。
+- 烧录前先在证据目录里记下这块板现在跑的版本，没有本地镜像的临时版先只读备份 `main` 区，误烧后才能还原。
+- 核对办法：证据 README 的烧录段写明端口、板子、`fw` 输出三项。
