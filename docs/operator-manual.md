@@ -100,6 +100,8 @@ cd /home/whole/data/src/open-company/scripts/report && python3 build_digests.py 
 | sftool 0.2.5 | `~/.sifli/tools/sftool/0.2.5/sftool` | 由 SiFli SDK 安装 |
 | jadx 1.5.1（APK 反编译，需 Java ≥11，当前 OpenJDK 21） | `~/tools/jadx/jadx-1.5.1/bin/jadx`（安装包 zip 在 `~/tools/jadx/jadx-1.5.1.zip`） | `~/tools/jadx/jadx-1.5.1/bin/jadx --version`。反编译时加 `JAVA_OPTS="-Xmx2g"`，输出放持久目录，多版本依次跑（规则见公司 `AGENTS.md` 第七节） |
 | Gradle 8.14.2 | `~/tools/gradle-8.14.2/bin/gradle` | `~/tools/gradle-8.14.2/bin/gradle --version` |
+| Android NDK r27d（27.3.13750724，自建原生库用，如 sherpa-onnx AAR） | `/home/whole/data/tools/android-ndk-r27d`（`ANDROID_NDK_HOME` 指向它；旧版 `android-ndk-r21` 同目录，默认不用；`Sdk/ndk` 下没有，别去那里找） | `cat /home/whole/data/tools/android-ndk-r27d/source.properties`；`/home/whole/data/tools/android-ndk-r27d/toolchains/llvm/prebuilt/linux-x86_64/bin/clang --version` |
+| Weband release 签名密钥库(PKCS12,RSA 4096,有效期 30 年,别名 weband,2026-12-04 生成) | `~/.config/weband/weband-release.jks`,密码在同目录 `signing.env`(权限 600,变量名 `WEBAND_KEYSTORE`、`WEBAND_KEY_ALIAS`、`WEBAND_KEYSTORE_PASSWORD`、`WEBAND_KEY_PASSWORD`);**丢了就无法给已装用户升级,请把这两个文件另行备份到仓库外的安全位置**;证书 SHA-256 指纹 `05735013cc081725cd8f1cd41dc98e1ce709cdd8117f3277d9e9533044bb5cac`(公开信息) | `set -a; . ~/.config/weband/signing.env; set +a` 后在 `mobile/` 下 `./gradlew --offline :androidApp:assembleRelease`(离线时需再加 `-x :shared:extractReleaseAnnotations -x :shared:lintVitalAnalyzeRelease -x :androidApp:lintVitalAnalyzeRelease -x :androidApp:lintVitalReportRelease -x :androidApp:lintVitalRelease`),再用 `apksigner verify --print-certs` 核对 |
 
 > 工具下载不下来（网络或权限限制）时，Agent 直接告诉用户，由用户手动下载放到 `~/tools/<工具名>/`，再更新本表。
 
@@ -242,16 +244,24 @@ WEBAND_DEV_BUILD=1 scripts/build.sh app/project sf32lb52-weband-v1   # 开发版
 
 ### 6.3 烧录（会改写板子 Flash，先确认）
 
+0. **先选板子，用 by-id 别名解析出串口，不要手敲 `/dev/ttyUSB0` 或 `/dev/ttyACM0`**（2026-12-03 误烧教训，见产品 `AGENTS.md` 第十节）：
+   ```bash
+   ls /dev/serial/by-id/          # 先看两块板的别名都在
+   # 烧 Nano 用下面这行；烧 V1 台架板改成 usb-1a86_USB_Single_Serial_5CE4144358-if00，二选一，别混
+   PORT=$(readlink -f /dev/serial/by-id/usb-1a86_USB_Serial-if00-port0)   # sftool 不收 by-id，要解析成 /dev/tty*
+   echo "$PORT"                   # 打印出来看一眼，并在证据 README 里记下板子名、端口、`fw` 输出
+   ```
+   下面所有 `$PORT` 都用这个变量；镜像构建目录也要与板子一致（V1 用 `build_sf32lb52-weband-v1_hcpu`，Nano 用 `build_sf32lb52-weband_hcpu`）。
 1. 确认串口没被占用：
    ```bash
-   fuser -v /dev/ttyUSB0          # 没有输出才算空闲
+   fuser -v "$PORT"          # 没有输出才算空闲
    screen -ls                     # 不应有 screen 会话
    ```
 2. 烧录。地址取自构建目录的 `sftool_param.json`，**不要手写别的地址**：
    ```bash
    cd <工程目录>/build_sf32lb52-weband_hcpu
    cat sftool_param.json          # 核对地址
-   ~/.sifli/tools/sftool/0.2.5/sftool -c SF32LB52 -p /dev/ttyUSB0 write_flash --verify \
+   ~/.sifli/tools/sftool/0.2.5/sftool -c SF32LB52 -p "$PORT" write_flash --verify \
      bootloader/output/bootloader.bin@0x12010000 output/main.bin@0x12020000 ftab.bin@0x12000000
    ```
 3. 回读校验（逐个区读回来比对 SHA-256，三行都应是 MATCH）：
@@ -259,7 +269,7 @@ WEBAND_DEV_BUILD=1 scripts/build.sh app/project sf32lb52-weband-v1   # 开发版
    S=~/.sifli/tools/sftool/0.2.5/sftool
    for spec in "bootloader/output/bootloader.bin 0x12010000" "output/main.bin 0x12020000" "ftab.bin 0x12000000"; do
      set -- $spec; n=$(stat -c %s $1); o=/tmp/rb_$(basename $1)
-     $S -c SF32LB52 -p /dev/ttyUSB0 -q read_flash $o@$2:$(printf '0x%x' $n) >/dev/null 2>&1
+     $S -c SF32LB52 -p "$PORT" -q read_flash $o@$2:$(printf '0x%x' $n) >/dev/null 2>&1
      [ "$(sha256sum < $1)" = "$(sha256sum < $o)" ] && echo "$2 MATCH" || echo "$2 MISMATCH"; rm -f $o
    done
    ```
@@ -307,7 +317,7 @@ SHA-256 0343fa709bf26bbeb1b1046803eb1f9236d41b72746ee0a49ada49d762913c01
 ```bash
 cd /home/whole/data/reawork/weband/evidence
 sha256sum 0003_factory_backup/factory_flash_first4MB.bin                # 先核对哈希
-~/.sifli/tools/sftool/0.2.5/sftool -c SF32LB52 -p /dev/ttyUSB0 write_flash --verify 0003_factory_backup/factory_flash_first4MB.bin@0x12000000
+~/.sifli/tools/sftool/0.2.5/sftool -c SF32LB52 -p "$PORT" write_flash --verify 0003_factory_backup/factory_flash_first4MB.bin@0x12000000
 ```
 这条命令没有实际执行过。写入 4 MB 需要几分钟；写完用 miniterm 确认出现出厂横幅 `SF32LB52-Nano V1.1.0`。
 
@@ -421,7 +431,7 @@ sudo modprobe -r btusb && sudo modprobe btusb
 
 ### 6.10 固件 OTA（M5，经 BLE）
 
-走 SiFli SDK 自带的离线包 DFU（与参考设备 V1 同一条路）：手机经 SiFli 串口传输服务（UUID `00000000-0000-0000-6473-5f696c666973`）发包，板子存进 `dfu_download_region`（0x780000，1152 KB），重启进 `dfu.bin`（0x720000）安装，再重启进新固件。安装中掉电，bootloader 会按 flash 里的安装标记续装（按源码推断，未实测）。
+走 SiFli SDK 自带的离线包 DFU（与参考设备 V1 同一条路）：手机经 SiFli 串口传输服务（UUID `00000000-0000-0000-6473-5f696c666973`）发包，板子存进 `dfu_download_region`（0x780000，1152 KB），重启进 `dfu.bin`（0x720000）安装，再重启进新固件。安装中掉电后能恢复（2026-12-02 Nano 实测五轮通过，靠 SDK 下载区安装标记，证据 Weband `evidence/0147_fw2_ota_session_nano/`；V1 掉电没测）。
 
 - **必须先开窗**：只有已鉴权的连接发过 `{"type":"arm_ota"}`，并且在 5 分钟窗口内，板子才接收升级包。没开窗时 START 被拒（`USER_REJECT`），下载区不擦；传输中窗口过期，END 被拒、不安装。开放模式（未配对）下 `arm_ota` 也会被拒，要先配对。
 - **离线包不签名、不加密**，开窗闸门是唯一防线。不要把 `arm_ota` 的鉴权要求放宽。
@@ -441,6 +451,7 @@ sudo modprobe -r btusb && sudo modprobe btusb
   ```
   约 11 KB/s，53 万字节的包约 46 秒。成功后板子自动重启两次，串口 `fw` 命令看构建标识；要确证，用 sftool 回读主程序区与 `output/main.bin` 比对。`ota` 命令看闸门状态（armed、剩余毫秒、接受/拒绝计数）。
 - **原版 App 不会给 Weband 推包**：它按设备状态里的 `hw` 字段挑参考设备的升级包，我们的固件不报这个字段，App 会提示"尚未确认当前设备板型"。这是有意的，防止原厂固件写进 Weband。
+- **自家 App 升级（待办49，分支 `app-ota-session`，未合入 main）**：App 自带升级包清单，下发前校验长度、SHA-256、CRC-32、`hw` 与版本（低于设备当前版本的拒绝），通过后才发 `arm_ota`；传输中断电后需重新点升级，从头重传。Nano 真机证据 Weband `evidence/0152_todo49_app_nano_ota/`。同次开机断链续传没测。
 - **刷坏了**：随时可以用 6.3 的 UART + sftool 重新烧录，不依赖 OTA。
 - 已知：板上 rt_tick 比真实时间慢约 1%（空闲实测），5 分钟窗口实际会长几秒。
 
@@ -451,7 +462,7 @@ sudo modprobe -r btusb && sudo modprobe btusb
 | 现象 | 原因 | 处理 |
 |---|---|---|
 | 串口回车没反应 | 用了 `screen`，RTS 把芯片按在复位里 | 改用 6.4 的 miniterm 命令；`screen -ls` 清掉残留会话 |
-| `Device or resource busy` | 串口被别的程序占用 | `fuser -v /dev/ttyUSB0` 找到进程，先正常退出它 |
+| `Device or resource busy` | 串口被别的程序占用 | `fuser -v "$PORT"` 找到进程，先正常退出它 |
 | 开机日志 `hard fault on thread: main` / `STKOF` | 线程栈不够（2026-11-12：main 线程 2 KB，开机裁剪时溢出） | 看故障转储里哪个线程 100%，加大栈（main 在 `proj.conf` 的 `CONFIG_RT_MAIN_THREAD_STACK_SIZE`）；重的活放到大栈线程 |
 | `storage low, segment not opened` 刷屏、`rec` 显示 free=0 | 录音区满且裁剪删不掉文件，多半是目录已坏 | 见 6.9「录音区损坏的修复」 |
 | 出现 `msh />msh />` | 用了 `--eol CRLF` | 改成 `--eol CR` |
