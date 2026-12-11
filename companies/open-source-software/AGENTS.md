@@ -145,3 +145,13 @@ Agent 自己发现错误（自己的、文档的、工具或流程的、用户�
 - **与第一、二节的关系**：HIG 管界面质量，不改变"对齐标杆核心工作流、砍长尾功能"和"真实 I/O 闭环"的要求。
 - **技能升级**：升级时重装并更新本条的提交号；`apple-design` 目录属于本机私有位置，不入库。
 - **核对办法**：改界面的收尾自查里列出本次读过的 HIG 页面；`ls ~/.kiro/skills/apple-design/SKILL.md` 确认技能存在。
+
+## 十五、Kiro 与 CodeBuddy 并行采集（2026-12-09 用户要求）
+
+起因：进度报告的采集原先只覆盖 Kiro 会话（`capture_chat.py` 读 `~/.kiro/sessions/`，由 Stop hook 触发）。之后同时开 CodeBuddy 终端干活，CodeBuddy 不触发 Kiro 的 hook，会话记录落在 `~/.codebuddy/projects/`，需要一套并行采集，且不能改动 Kiro 现有链路。
+
+- **Kiro 照常运行**：`.kiro/hooks/activity-heartbeat.json`、`capture_chat.py`、`log_activity.py`、cron 里的 `build_digests.py` / `build_report.py` 保持原样，不为 CodeBuddy 改动 `.kiro/`、`scripts/cron/` 或这四个核心脚本。
+- **CodeBuddy 独立采集**：`scripts/report/capture_codebuddy_chat.py` 读 `~/.codebuddy/projects/<工作区别名>/*.jsonl`，只保留用户 `input_text` 与 Agent `output_text`，剥离 `system-reminder` / `command-name` / `local-command-stdout` 等注入块，脱敏后追加到同一个 `chat/<日期>.jsonl`；读取进度记在独立的 `codebuddy-offsets.json`，不与 Kiro 的 `offsets.json` 混用。
+- **两者并行、互不影响**：`chat/` 与 `activity/` 日志都按追加写，各自的 offsets 独立；一方新增脚本或日志，不得修改另一方的配置文件、hook、cron 和核心脚本。
+- **在哪个终端活动就执行哪个**：Kiro 会话由 Kiro 的 Stop hook 采集；CodeBuddy 会话由 `capture_codebuddy_chat.py` 采集。CodeBuddy 会话还没落盘时，按同一 JSONL 格式手工补写对话，并用 `log_activity.py --source codebuddy` 记一句话进展，收尾时重建报告。
+- **核对办法**：`git diff -- .kiro/ scripts/cron/ scripts/report/capture_chat.py scripts/report/log_activity.py scripts/report/build_report.py scripts/report/build_digests.py` 应为空；`codebuddy-offsets.json` 与 `offsets.json` 两个文件并存，互不改写。
