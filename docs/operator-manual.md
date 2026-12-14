@@ -241,6 +241,8 @@ WEBAND_DEV_BUILD=1 scripts/build.sh app/project sf32lb52-weband-v1   # 开发版
 - 广播名：正式版 `Weband-XXXX`；开发版用原版 App 认的前缀，名字从仓库外的 `~/.config/weband/adv_name` 读（参考设备名不入库，文件不存在时开发版退回 `Weband` 并在编译时提示）。`WEBAND_ADV_NAME=…` 可临时覆盖两者。
 - 两种构建都上报 `hw=2`、`fw_version` `2.15.35`（原版 App 据此走按键配对）。
 - `WEBAND_KEY_DEBUG=1`：串口记每次按键按下/松开与按住时长（开发排查用）。
+- `WEBAND_SERIAL_PAIR=1`（2026-12-14 起，只用于调试版）：多一个串口命令 `pair_click`，等同于按键配对时单击一次电源键，给电源键失灵的板子用（白壳 V1，Weband `evidence/0192_serial_pair_click_flash/`）。没有待确认的配对时只打日志。正式版不要开。
+- 单板改名：板上写 `/weband/adv.name`（1–20 个可见字符，msh `echo <名字> /weband/adv.name`），重启后广播名改用它；删掉文件恢复按地址起名（Weband `b7b0cca`，`evidence/0191_adv_name_override_flash/`）。
 
 ### 6.3 烧录（会改写板子 Flash，先确认）
 
@@ -273,6 +275,7 @@ WEBAND_DEV_BUILD=1 scripts/build.sh app/project sf32lb52-weband-v1   # 开发版
      [ "$(sha256sum < $1)" = "$(sha256sum < $o)" ] && echo "$2 MATCH" || echo "$2 MISMATCH"; rm -f $o
    done
    ```
+   回读偶尔不生成文件（2026-12-14 V1 上连续烧录后出现 3 次，`evidence/0196`、`0197`），脚本里比对前先看文件在不在，不在就单独重读那一区，不要直接判 MISMATCH。
 4. 烧录日志、哈希和回读结果放进本次的编号文件夹 `evidence/NNNN_<主题>/`（取当前最大编号加 1），判定追加到 `evidence/digest.md`。
 
 禁止事项：不烧参考设备原厂镜像（`main.bin`、`dfu.bin`、`ftab.bin`、`bootloader.bin`）；不改 `ftab` 和 bootloader 地址。
