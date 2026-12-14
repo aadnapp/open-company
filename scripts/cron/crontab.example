@@ -12,6 +12,8 @@ SHELL=/bin/bash
 # 每晚 21:00 进度盘点与经验总结(断网前完成)
 0 21 * * * /home/whole/data/src/open-company/scripts/cron/run-task.sh daily-patrol >/dev/null 2>&1
 
+# 每天 18:00 主流程测试(公司准则第十七节):当天主分支有新提交才跑,不启动 Agent;结果追加到产品 evidence/digest.md,失败写 needs-owner.log
+0 18 * * * /home/whole/data/src/open-company/scripts/cron/daily-main-flow.sh >/dev/null 2>&1
 # 每 10 分钟(第 7、17、…、57 分): 先从 Kiro 会话记录摘取新对话(含 workflow 各步的会话,它们不触发 Stop hook),
 # 再写每个角色的当日 digest,最后生成图形化进度报告(纯本地读日志,不联网、不调用 Agent)
 # 输出 ~/.local/state/open-company/chat/<日期>.jsonl、digests/<日期>/<角色>.md 与 report/index.html

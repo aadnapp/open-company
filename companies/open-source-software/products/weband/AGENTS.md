@@ -184,3 +184,12 @@ Weband 的活动记录同时来自 Kiro 与 CodeBuddy 两个终端。Kiro 的采
 - **找不到出处就当"参考设备没有"**（公司准则第十三节）：不凭 SDK 行为、注释或经验推断"原厂应该是这样"。
 - **对外操作照旧先确认**：推送、发布、回帖等不因本节放宽（公司准则第十三节最后两条）。
 - 核对办法：提交说明或证据 README 里，每项改动标"照原厂（出处）"或"原厂没有，用户 <日期> 定"；两者都没有的改动不合入 main。
+
+## 十六、每日主流程测试（2026-12-14，公司准则第十七节）
+
+- **固件侧命令**：`cd /home/whole/data/reawork/weband/app/test/host && make clean check`（主机端协议、录音、传输、OTA、按键、夜间窗口等测试，ASan/UBSan，约 15 秒）。
+- **App 侧命令**：`cd /home/whole/data/reawork/weband/mobile && JAVA_HOME=/home/whole/data/tools/jdk21 ./gradlew --offline --no-build-cache cleanJvmTest cleanTestDebugUnitTest :shared:jvmTest :androidApp:testDebugUnitTest -q`（约 20 秒；`--no-build-cache` 和 clean 是为了不被 Gradle 缓存跳过测试）。
+- **两侧独立执行**，一侧失败不影响另一侧（第九节）。
+- **定时**：`scripts/cron/daily-main-flow.sh`，每天 18:00，当天 `main` 有新提交才跑；手动重跑加 `--force weband`。结果一行追加到 `evidence/digest.md`，原始日志在 `~/.local/state/open-company/main-flow/weband/<日期>/`，失败写 `needs-owner.log`。
+- **没覆盖的部分**：不接板子。上板冒烟、BLE 配对与同步、录音与回放仍按第十四节和手动触发的任务做，digest 里不把"主机测试通过"写成"上板通过"。
+- 首次验证 2026-12-14：提交 `217f47f`，固件 14 s、App 17 s 均通过（`evidence/digest.md` 末行）。

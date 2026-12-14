@@ -18,6 +18,7 @@
 |---|---|---|
 | 从上游 `munk-sh/open-company` 同步 | **人工**，按 4 节「上游同步（人工）」的 git 步骤 | 按需 |
 | 晚间盘点 `daily-patrol` | cron 自动，调用 Kiro CLI | 每天 21:00 |
+| 每日主流程测试 `daily-main-flow.sh` | cron 自动，纯脚本，不调用 Agent | 每天 18:00，当天主分支有新提交才跑；手动 `scripts/cron/daily-main-flow.sh --force weband` |
 | 对话摘取 + 角色 digest + 图形化报告 | cron 自动，纯本地，不联网 | 每 10 分钟（第 7、17、…、57 分） |
 | IDE 会话活动记录 | Agent 按 steering 规则记一句话；Stop hook 自动记心跳与对话原文 | 每轮回复 |
 | Weband 构建、烧录、上板验证 | **人工触发**，需要开发板在线 | 按需 |
