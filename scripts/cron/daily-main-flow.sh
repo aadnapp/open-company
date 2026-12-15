@@ -14,7 +14,7 @@ log() { printf '%s %s\n' "$(date '+%F %T')" "$*" >>"$LOG"; }
 # run_side <产品> <侧名> <目录> <命令...>  成功返回 0;日志写 $RUN_DIR/<侧名>.log
 run_side() {
   local side="$2" dir="$3"; shift 3
-  ( cd "$dir" && timeout 40m "$@" ) >"$RUN_DIR/$side.log" 2>&1
+  ( cd "$dir" && timeout 40m "$@" ) </dev/null >"$RUN_DIR/$side.log" 2>&1
 }
 
 run_product() {
@@ -45,6 +45,7 @@ run_product() {
 }
 
 export JAVA_HOME="${JAVA_HOME:-/home/whole/data/tools/jdk21}"
+export ANDROID_HOME="${ANDROID_HOME:-/home/whole/Android/Sdk}"; export ANDROID_SDK_ROOT="$ANDROID_HOME"
 WANT=" ${*:-weband} "
 # Weband:固件侧与 App 侧各自独立(公司准则第九节),一侧失败不影响另一侧。无硬件部分;上板另行手动。
 if [[ "$WANT" == *" weband "* ]]; then

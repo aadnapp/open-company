@@ -193,3 +193,4 @@ Weband 的活动记录同时来自 Kiro 与 CodeBuddy 两个终端。Kiro 的采
 - **定时**：`scripts/cron/daily-main-flow.sh`，每天 18:00，当天 `main` 有新提交才跑；手动重跑加 `--force weband`。结果一行追加到 `evidence/digest.md`，原始日志在 `~/.local/state/open-company/main-flow/weband/<日期>/`，失败写 `needs-owner.log`。
 - **没覆盖的部分**：不接板子。上板冒烟、BLE 配对与同步、录音与回放仍按第十四节和手动触发的任务做，digest 里不把"主机测试通过"写成"上板通过"。
 - 首次验证 2026-12-14：提交 `217f47f`，固件 14 s、App 17 s 均通过（`evidence/digest.md` 末行）。
+- **端到端用例（2026-12-15，待办78）**：固件 `app/test/host/test_e2e.c`（E2E1–E2E4，已含在 `make check`），App `mobile/shared/src/jvmTest/kotlin/com/bandwo/shared/e2e/ProtocolSampleFlowTest.kt`（含在 `:shared:jvmTest`），两侧读同一份样例 `docs/protocol-samples/`（`.frames`/`.expect`，格式见该目录 README）。`make check` 会把生成结果与入库样例逐字节比对，不同则失败。有意改了行为或协议时，重新生成样例：`cd /home/whole/data/reawork/weband/app/test/host && make e2e-regen`，再更新样例 README，并让 App 侧测试通过。样例里的令牌写 `****`。
