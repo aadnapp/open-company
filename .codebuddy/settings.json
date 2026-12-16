@@ -1,0 +1,36 @@
+{
+  "hooks": {
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "/usr/bin/python3 /home/whole/data/src/open-company/scripts/report/log_activity.py --heartbeat",
+            "timeout": 10
+          }
+        ]
+      },
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "/usr/bin/python3 /home/whole/data/src/open-company/scripts/report/codebuddy_chat_hook.py",
+            "timeout": 60
+          }
+        ]
+      }
+    ],
+    "SessionEnd": [
+      {
+        "matcher": "other",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "/usr/bin/python3 /home/whole/data/src/open-company/scripts/report/codebuddy_chat_hook.py",
+            "timeout": 60
+          }
+        ]
+      }
+    ]
+  }
+}
