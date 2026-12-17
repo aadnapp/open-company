@@ -5,11 +5,35 @@
 #       结果追加到产品 evidence/digest.md,失败时写 needs-owner.log。只读代码仓(不 checkout、不提交)。
 # 登记新产品:在下面 run_product 里加一段,并把命令同步写进产品 AGENTS.md。
 set -uo pipefail
-STATE_DIR="${OPEN_COMPANY_STATE_DIR:-$HOME/.local/state/open-company}"
-LOG_DIR="$STATE_DIR/logs"; mkdir -p "$LOG_DIR"
+REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+# shellcheck disable=SC1091
+. "$REPO_ROOT/scripts/cron/guardrails.sh"
+gr_init
+STATE_DIR="$GR_STATE_DIR"
+LOG_DIR="$GR_LOG_DIR"
 LOG="$LOG_DIR/main-flow-$(date +%F).log"
 FORCE=0; [ "${1:-}" = "--force" ] && { FORCE=1; shift; }
 log() { printf '%s %s\n' "$(date '+%F %T')" "$*" >>"$LOG"; }
+
+# 护栏 1:防重叠——上一场主流程还没跑完就跳过本场(与 run-task.sh 同一套 flock)
+if ! gr_lock main-flow; then
+  log "skip: previous main-flow still active"
+  exit 0
+fi
+# 护栏 2:全局并发上限——含所有 cron 任务,默认最多 3 个同时在跑
+if ! gr_slot main-flow "${MAIN_FLOW_MAX_CONCURRENT:-3}"; then
+  log "skip: global concurrency limit reached ($(find "$GR_SLOT_DIR" -maxdepth 1 -type f | wc -l) active)"
+  exit 0
+fi
+trap gr_release_slot EXIT
+# 护栏 3:每日预算——同一天启动次数上限(默认 4 次),防止 force 重跑无限放大
+if ! gr_budget main-flow "${MAIN_FLOW_MAX_PER_DAY:-4}"; then
+  log "skip: daily budget reached ($(cat "$GR_BUDGET_DIR/main-flow.$(date +%F)" 2>/dev/null) runs today)"
+  exit 0
+fi
+# 护栏 4:休眠补跑提示——距上次启动超时则记一条,提示可能漏跑了某天
+gr_catchup_note main-flow "${MAIN_FLOW_EXPECTED_HOURS:-26}" log
+# 护栏 5:单侧超时已内建(run_side 的 timeout 40m);全局硬上限由 MAIN_FLOW_TIMEOUT 控制(见文末收尾)。
 
 # run_side <产品> <侧名> <目录> <命令...>  成功返回 0;日志写 $RUN_DIR/<侧名>.log
 run_side() {
@@ -43,6 +67,19 @@ run_product() {
     printf '%s main-flow %s 主流程测试失败,日志:%s\n' "$(date '+%F %T')" "$name" "${detail# }" >>"$STATE_DIR/needs-owner.log"
   fi
 }
+
+# 护栏 5:全局硬超时——任何一侧卡死超过上限时,整场终止并写 needs-owner(默认 90m)。
+# 用后台计时器实现,子进程随脚本退出被回收。
+GLOBAL_TIMEOUT="${MAIN_FLOW_TIMEOUT:-5400}"
+(
+  sleep "$GLOBAL_TIMEOUT"
+  printf '%s main-flow 全局超时(%ss),整场终止,可能有侧未跑完\n' "$(date '+%F %T')" "$GLOBAL_TIMEOUT" >>"$LOG"
+  printf '%s main-flow 全局超时(%ss),请人工检查\n' "$(date '+%F %T')" "$GLOBAL_TIMEOUT" >>"$STATE_DIR/needs-owner.log"
+  pkill -P $$ 2>/dev/null || true
+  kill $$ 2>/dev/null || true
+) &
+WATCHDOG=$!
+trap 'gr_release_slot; kill "$WATCHDOG" 2>/dev/null || true' EXIT
 
 export JAVA_HOME="${JAVA_HOME:-/home/whole/data/tools/jdk21}"
 export ANDROID_HOME="${ANDROID_HOME:-/home/whole/Android/Sdk}"; export ANDROID_SDK_ROOT="$ANDROID_HOME"

@@ -3,6 +3,7 @@ title: 大文件夹加载性能测试
 period: day
 followUp:
   maxPerDay: 2
+writes: [evidence]
 ---
 
 先 skill({ name: "product-qa" })。维护本项目 qa-checklist.md（版本化结论在「增量验收」小节一行/版）。本任务只跑 L2 负载腿，不重跑已通过的下载 / sha / 签名 / 三轮四态，不改产品源码、不在代码仓建用例、不重新打包、不动 tag / Release。

@@ -3,6 +3,7 @@ title: 安装包下载与启动自检
 period: day
 followUp:
   maxPerDay: 3
+writes: [evidence]
 ---
 
 先 skill({ name: "product-qa" })。维护本项目 qa-checklist.md（版本化结论在「增量验收」小节一行/版），只做这一条链路：从公开下载页取本场 brief 指定版本装到干净环境，跑真实两目录 3 轮对比（含一轮中途取消），证明用户拿得到、反复用不退化。不在代码仓建用例、不改产品源码、不重新打包。

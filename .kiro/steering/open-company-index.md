@@ -6,6 +6,8 @@ inclusion: always
 
 本仓库按 Open Company 标准组织多 Agent 团队。源文件仍是唯一事实来源,`.kiro/steering/` 只做引用和运行适配,修改规则请改源文件。
 
+入口对齐:仓库根的 `AGENTS.md` 是给 CodeBuddy 等读 AGENTS.md 的工具用的轻量入口,只列可检查的命令与约束并指向源文件,内容与本文件对齐。改了受控写、活动流、交接卡或 cron 护栏等约定,两处都要同步;任务定义改动统一跑 `node scripts/validate-tasks.mjs --check-steering`(CI 与 cron 自检同款)。
+
 | Open Company 概念 | Kiro 对应 |
 |---|---|
 | `Companyfile.yaml` + 公司 `AGENTS.md` | `company-standards.md`(always) |
@@ -29,10 +31,11 @@ inclusion: always
 
 进度文件(每个产品目录下各一份,晚间盘点读取):
 - `goal.md`:当前目标、里程碑、结案条件。目标变化时更新。
-- `handoff.md`:现状、等待项、下一步、证据索引,顶部写「最近更新」日期。每次任务收工或里程碑状态变化时更新。每次改它都要回看「## 待办清单」与「等待项」并同步（报告的产品待办只读待办清单，规则见 `activity-log.md`）。
+- `handoff.md`:现状、待办（含等人处理）、下一步、证据索引,顶部写「最近更新」日期。每次任务收工或里程碑状态变化时更新。每次改它都要回看「## 待办」并同步（报告的产品待办与等人处理只读这一节，格式见 `activity-log.md`）。
 
 人工操作说明书:`docs/operator-manual.md`(凭据、cron、报告、Weband 构建烧录串口、还原出厂、常见故障)。改了排班、凭据、构建或烧录流程时,同步更新这份说明书。
 
 通用规则:
 - 推 tag、发 Release、GitHub 回帖/关单等对外操作,执行前先向用户确认。第十三节不改变这一条:无论原厂有没有先例,这类对外操作都先确认。
+- 受控写(只读默认):每个 `tasks/*.md` 的 frontmatter `writes` 字段是本次被授权的写作用域(repo/release/external/evidence/docs);缺省=只读,只允许写本场 digest 与任务正文点名的证据文件。声明之外的作用域不做,需要时把完整命令交给用户,不擅自扩大。任务定义由 `scripts/validate-tasks.mjs` 校验,CI 与 cron 自检都跑它。
 - 无法在当前环境完成的步骤记为 blocked 并写明原因,不伪造结果。

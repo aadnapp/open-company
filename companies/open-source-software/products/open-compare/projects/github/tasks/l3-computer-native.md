@@ -2,6 +2,7 @@
 title: 桌面系统窗口实测
 computer: true
 period: day
+writes: [evidence]
 ---
 
 先 skill({ name: "product-qa" })。维护本项目 qa-checklist.md。本任务只覆盖 CDP/浏览器驱动不了的**系统窗口与原生通道**，渲染层主链路由浏览器/CDP 场覆盖，不要在这里重复点。

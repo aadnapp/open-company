@@ -6,6 +6,7 @@ trigger:
 period: day
 followUp:
   maxPerDay: 3
+writes: [external, evidence]
 ---
 
 加载 github-issue-triage 技能，作为班次 A。本班只做分诊、回执、建档、游标。回执文案和唤醒条件听 skill。

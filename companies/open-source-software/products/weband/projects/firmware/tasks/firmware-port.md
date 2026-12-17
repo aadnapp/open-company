@@ -1,6 +1,7 @@
 ---
 title: 固件功能移植
 period: day
+writes: [repo, evidence]
 ---
 按本场 brief 指定的**一个**里程碑（M1–M5，定义见产品 `AGENTS.md`）移植功能。brief 必须给出：里程碑编号、目标板名、要实现的具体行为。缺任何一项就停下来问。
 

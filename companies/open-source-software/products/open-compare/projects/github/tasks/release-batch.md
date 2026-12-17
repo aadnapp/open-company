@@ -5,6 +5,7 @@ trigger:
 period: day
 followUp:
   maxPerDay: 3
+writes: [release, external, evidence]
 ---
 
 先 skill({ name: "github-oss-release" })。本任务是 OpenCompare 的标准批次发版通道（遵循公司宪章「研发 / 验证 / 发版三流解耦」）。日常只在 07:00 窗口跑；急修（崩溃 / 数据损坏或丢失 / 公开版主链路不可用 / 安全）可由负责人手动开跑。远端 chaxiu/OpenCompare，发布点全部走 codebase main。

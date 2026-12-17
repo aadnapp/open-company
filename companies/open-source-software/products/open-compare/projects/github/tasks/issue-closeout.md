@@ -3,6 +3,7 @@ title: 新版本发布后自动回帖关单
 period: day
 followUp:
   maxPerDay: 3
+writes: [external, evidence]
 ---
 
 先 skill({ name: "github-issue-triage" })。这是发版后的对外收口任务，只做 brief 点名的那一版/那几条 Issue，不巡检、不立项、不改产品源码、不做发布。

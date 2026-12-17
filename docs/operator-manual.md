@@ -32,14 +32,15 @@
 
 ```bash
 # 图形化报告，各节顺序固定（由 build_report.py 的 SECTION_ORDER 决定）：
+# 每个标题前有层级编号（节 1，卡片 1.1，小节 1.1.1…，由 number_headings 自动加），对话里可以用编号指代，例如「2.1.1.2」是待办的 App 类；插入或删除一节后编号会顺延。
 # 数据时间 → 各角色概览 → 产品待办与待人处理 → 今日活动 → 今日对话记录 → 历史对话
 # → 今日各角色 digest → 时间线 → Agent 运行记录 → 手动任务证据
-# 「产品待办」读各产品 handoff.md 的「## 待办清单」一节，格式 `- 待办<编号> [高|中|低][状态] 标题：说明`；
+# 「产品待办」读各产品 handoff.md 的「## 待办」一节（2026-12-16 起「等待项」并入，不再单列）：每类一张两列表 `|id|内容|`，内容第一行 `等<谁>：<做什么>`，细节用 `<br>` 换行写在后面，第二行以 `[高|中|低][状态]` 开头；报告不单列「等人处理」，待办标题旁的「等用户 N」数「等用户」开头的行；
 # 编号一经分配不改、不复用，新条目取最大编号加 1，对话里可以用「待办N」指代；
 # 每次更新 handoff 都回看这一节，新增的补上；做完的连同编号移到「## 已完成功能」对应功能（### 标题）下。
 # 报告把「已完成功能」和 goal.md 里状态为「已完成」的里程碑放在产品卡片最后，没做完的里程碑留在顶部。
 # handoff.md 的「最近更新」比该产品最新一条活动记录（不含心跳）旧超过 1 天时，待办标题下显示黄色警告；
-# 看到警告就回看「待办清单」和「等待项」，更新后把「最近更新」改成今天。
+# 看到警告就回看「待办」，更新后把「最近更新」改成今天。
 # 另一条警告比内容：待办标题里的 `反引号词`（不含 main、origin/main 和提交号）在「现状」里出现在写着
 # 通过 / 已合入 / 已推送 / 已完成 的条目引言或同一句里（同句有「未…」「待」不算），就列出该条，提示可能该移到「已完成功能」。
 # 标题含「剩余 / 遗留 / 未测 / 小项」的待办不比。规则在 build_report.py 的 done_todo_hints()。
@@ -79,11 +80,11 @@ cd /home/whole/data/src/open-company/scripts/report && python3 build_digests.py 
 - 卡片上出现「IDE 会话最近活动…，此后没有记录进展」，说明会话在干活但没记一句话进展，回头补记或提醒 Agent；对话原文小节不受此影响，始终自动记录。
 - 新增手动角色：在 `build_report.py` 的 `MANUAL_ROLES` 加一行（角色、产品、证据 digest 路径或 `None`），再在 `build_digests.py` 的 `slug()` 给它一个文件名，并同步更新 `activity-log.md` 的角色列表。
 
-产品进度以产品目录下的两份文件为准，**里程碑或等待项变化时要更新**（晚间盘点超过 3 天没更新会列入督办）：
+产品进度以产品目录下的两份文件为准，**里程碑或待办变化时要更新**（晚间盘点超过 3 天没更新会列入督办）：
 - `companies/open-source-software/products/weband/goal.md`：目标、里程碑、结案条件
-- `companies/open-source-software/products/weband/handoff.md`：现状、等待项、下一步、证据索引，顶部写「最近更新」日期。每次改它都要同时回看「待办清单」和「等待项」（规则见 `.kiro/steering/activity-log.md`），否则报告的产品待办会过期
+- `companies/open-source-software/products/weband/handoff.md`：现状、待办（含等人处理）、下一步、证据索引，顶部写「最近更新」日期。每次改它都要同时回看「待办」（规则见 `.kiro/steering/activity-log.md`），否则报告的产品待办会过期
 
-晚间盘点另做证据校对（2026-12-02 起）：把待办清单的状态和 Weband `evidence/` 对一遍，「证据已够、状态没改」「状态说完成、证据不支持」「说明过期」「证据没人认领」四类不一致写进 `companies/open-source-software/projects/daily-patrol/digest.md`，不自动改 `handoff.md`。看到后确认哪几条要改，再让 Agent 改。规则见公司 `AGENTS.md` 第十节。
+晚间盘点另做证据校对（2026-12-02 起）：把待办表的状态和 Weband `evidence/` 对一遍，「证据已够、状态没改」「状态说完成、证据不支持」「说明过期」「证据没人认领」四类不一致写进 `companies/open-source-software/projects/daily-patrol/digest.md`，不自动改 `handoff.md`。看到后确认哪几条要改，再让 Agent 改。规则见公司 `AGENTS.md` 第十节。
 
 ---
 
@@ -146,6 +147,20 @@ crontab -e                                         # 手动编辑，删行即停
 ```
 `run-task.sh` 的退出码：0 正常；64 任务名不对；78 缺 `KIRO_API_KEY`；127 缺命令（`kiro-cli`、`gh`，或 Node 版本太低）；2 guard 自身出错。
 
+cron 护栏（`scripts/cron/guardrails.sh`，两个 cron 脚本共用，被拦下的场次在日志里写 `skip:` 原因）：
+- 防重叠：同一任务上一场没结束就跳过（flock）。
+- 全局并发：含所有 cron 任务，默认最多 3 个同时跑；覆盖 `RUN_TASK_MAX_CONCURRENT` / `MAIN_FLOW_MAX_CONCURRENT`。
+- 每日预算：同一任务每天启动次数上限，默认 6（主流程 4）；覆盖 `*_MAX_PER_DAY`。
+- 休眠补跑提示：距上次启动超时记一条提示，不自动重放（覆盖 `*_EXPECTED_HOURS`）。
+- 超时：单任务沿用各自 LIMIT（见 `run-task.sh` 的 case），主流程单侧 40m、全局 90m（`MAIN_FLOW_TIMEOUT`）。
+
+任务定义校验（改了 `tasks/*.md` 或 `.kiro/steering/task-*.md` 后必跑，CI 也跑同一条）：
+```bash
+cd /home/whole/data/src/open-company
+env -u NODE_OPTIONS ~/.nvm/versions/node/v24.16.0/bin/node scripts/validate-tasks.mjs --check-steering
+```
+校验 frontmatter（`title` / `period` / cron / guard 路径 / `writes` 作用域）与每个任务是否有 Kiro 配对文件。`writes` 缺省=只读，声明值：repo / release / external / evidence / docs。
+
 每场的输出：
 - 运行日志：`~/.local/state/open-company/logs/<任务>-<日期>.log`
 - 每场 digest 与 Agent 输出：`~/.local/state/open-company/runs/<任务>/<时间戳>/{digest.md,agent.log}`
@@ -182,6 +197,8 @@ git push fork main
 
 ### 无人值守场次的安全边界
 cron 场次里 Agent 是用 `--trust-all-tools --trust-workspace` 启动的，工具调用不再逐个确认。挡住推 tag、发版、删文件这类操作的，只有 prompt 里的规则，没有技术拦截。要收紧，在 env 里设 `KIRO_TRUST_FLAGS` 只放行指定工具。
+
+受控写（只读默认）：每个 `tasks/*.md` 的 frontmatter `writes` 字段是本次被授权的写作用域，缺省=只读（只允许写本场 digest 与任务正文点名的证据文件）。`run-task.sh` 会把这条规则注入无人值守 prompt；作用域之外（如盯盘任务去改源码、QA 任务去发版）一律不做，需要就把完整命令交给用户。校验由 `scripts/validate-tasks.mjs` 保证声明合法。注意这是流程约束而非沙箱硬隔离，仍需 `KIRO_TRUST_FLAGS` 与技术护栏配合。
 
 ### 本机内存与交换区（2026-11-19）
 - 物理内存 7.7 GB；交换区 `/swapfile` **8 GB**（2026-11-19 从 2 GB 扩容，`/etc/fstab` 第 12 行开机自动挂载，不用改）。
@@ -478,5 +495,5 @@ sudo modprobe -r btusb && sudo modprobe btusb
 | `whoopsie` 长时间 100% CPU | 卡在上传 `/var/crash` 里的大崩溃报告 | 见第 4 节「whoopsie 占满 CPU」 |
 | Kiro 突然退出，崩溃报告 `Signal: 5` | 多半是子进程被外部 SIGTERM 后 GPU 进程不可用，不是 Kiro 自身 bug | 查 `journalctl` 里同一时刻的 OOM 和进程终止记录，见第 4 节 |
 | 晚间盘点把产品标成 blocked | `goal.md` / `handoff.md` 缺失或太久没更新 | 更新产品目录下这两份文件 |
-| 报告「产品待办」标题下有黄色「handoff.md 的最近更新…旧 N 天」警告 | `handoff.md` 比活动日志旧超过 1 天，待办清单可能过期 | 回看「待办清单」「等待项」并更新「最近更新」 |
-| 报告「产品待办」下有黄色「以下待办在「现状」里已写成通过或已合入」 | 「现状」写了做完，待办清单没删 | 确认后删掉该条待办；是误报（比如还有剩余项）就把标题写成「…剩余验证」 |
+| 报告「产品待办」标题下有黄色「handoff.md 的最近更新…旧 N 天」警告 | `handoff.md` 比活动日志旧超过 1 天，待办可能过期 | 回看「待办」并更新「最近更新」 |
+| 报告「产品待办」下有黄色「以下待办在「现状」里已写成通过或已合入」 | 「现状」写了做完，待办表没删 | 确认后删掉该条待办；是误报（比如还有剩余项）就把标题写成「…剩余验证」 |

@@ -1,4 +1,4 @@
-name: Verify & Build Catalog
+name: Verify Tasks & Build Catalog
 
 on:
   push:
@@ -6,6 +6,20 @@ on:
   pull_request:
 
 jobs:
+  validate-tasks:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Validate task frontmatter and Kiro steering pairs
+        run: node scripts/validate-tasks.mjs --check-steering
+
   catalog:
     runs-on: ubuntu-latest
     steps:

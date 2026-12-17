@@ -5,6 +5,8 @@
 #   release-batch            每日 07:00
 #   daily-patrol             每晚 21:00
 # 依赖: kiro-cli(headless 模式,需 KIRO_API_KEY)、node、gh、flock、timeout
+# 护栏: scripts/cron/guardrails.sh 提供防重叠/并发上限/每日预算/休眠补跑提示/单次超时,
+#       阈值可用环境变量覆盖(RUN_TASK_MAX_CONCURRENT / RUN_TASK_MAX_PER_DAY / RUN_TASK_EXPECTED_HOURS)。
 set -uo pipefail
 
 TASK="${1:-}"
@@ -20,8 +22,12 @@ if [ -f "$ENV_FILE" ]; then
 fi
 export PATH="${NODE_DIR:+$NODE_DIR:}$HOME/.local/bin:/usr/local/bin:/usr/bin:/bin:${PATH:-}"
 
-STATE_DIR="${OPEN_COMPANY_STATE_DIR:-$HOME/.local/state/open-company}"
-LOG_DIR="$STATE_DIR/logs"
+# 复用 cron 护栏库(防重叠/并发/预算/补跑/超时统一在一处维护)
+# shellcheck disable=SC1091
+. "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/guardrails.sh"
+gr_init
+STATE_DIR="$GR_STATE_DIR"
+LOG_DIR="$GR_LOG_DIR"
 mkdir -p "$LOG_DIR"
 
 # 值班任务盯的 GitHub 仓库;guard 直接读这个环境变量
@@ -51,12 +57,25 @@ if [ "$NODE_MAJOR" -lt 18 ]; then
   exit 127
 fi
 
-# 同一任务不重叠运行:上一场没结束就跳过本场
-exec 9>"$LOG_DIR/$TASK.lock"
-if ! flock -n 9; then
+# 护栏 1:同一任务不重叠运行(gr_lock 占用 fd 9,沿用原锁文件语义)
+if ! gr_lock "$TASK"; then
   log "skip: previous run still active"
   exit 0
 fi
+# 护栏 2:全局并发上限(和 daily-main-flow 共享槽位,默认最多 3 个 cron 任务同时跑)
+if ! gr_slot "$TASK" "${RUN_TASK_MAX_CONCURRENT:-3}"; then
+  log "skip: global concurrency limit reached"
+  exit 0
+fi
+trap gr_release_slot EXIT
+# 护栏 3:每日预算上限(同一任务每天最多启动几次,默认 6;github 盯盘这类高频任务按预算收口)
+if ! gr_budget "$TASK" "${RUN_TASK_MAX_PER_DAY:-6}"; then
+  log "skip: daily budget reached ($(cat "$GR_BUDGET_DIR/$TASK.$(date +%F)" 2>/dev/null) runs today)"
+  exit 0
+fi
+# 护栏 4:休眠补跑提示(距上次启动超时则记一条,提示可能漏跑;不自动重放)
+gr_catchup_note "$TASK" "${RUN_TASK_EXPECTED_HOURS:-26}" log
+# 护栏 5:单次超时——沿用下文的 timeout "$LIMIT"(各任务在 case 里定义),不再叠加。
 
 # 零 Token 预检:exit 0 有新事件 / 1 无新事件 / 2 guard 出错
 GUARD_OUT=""
@@ -107,6 +126,7 @@ fi
 PROMPT="$PROMPT
 
 无人值守规则(优先于任务文件里「先问用户」的说法):
+0. 受控写(只读默认):本场默认只读——除写入本场 digest.md 与任务正文明确要求的证据文件外,不改任何仓库或产品文件。任务 frontmatter 的 \`writes\` 字段是本次唯一被授权的额外写作用域(repo=改产品源码 / release=发版产物与 tag / external=GitHub 等对外回帖关单 / evidence=digest 与编号证据目录 / docs=规则与任务文档);没有声明的作用域一律不做,需要时按规则 1 交给人。crontab 里已注明 OpenCompare 仅参考模板、不可实际对外发版/回帖。
 1. 没有人能回答你。凡需要用户确认或 needsOwner: true 的地方,不要等待:把原因和待人执行的完整命令写进 digest,在 digest 单独写一行 \`needsOwner: true\`(这一行不要有别的文字;不需要人处理时不要写这个标记,也不要在句子里提到它),然后收工。
 2. 不推 tag、不建或修改 Release、不 force push、不删除任何 ref 或文件。这些操作一律按规则 1 交给人。
 3. 任务原文规定的 GitHub 回执、打标签,可以通过 node guards/gh.mjs 照做;不得用其它身份发帖。
