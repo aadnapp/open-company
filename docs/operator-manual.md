@@ -492,6 +492,9 @@ sudo modprobe -r btusb && sudo modprobe btusb
 | 夜间日志全是 `gh ETIMEDOUT` | 本机 23:30–09:00 断网 | 需要联网的任务不要排在这个时段 |
 | `KIRO_API_KEY not set`（退出码 78） | env 文件没填或没权限读 | 见 3.2 |
 | 烧录 `sftool` 连不上 | 串口被占用，或板子没接好 | 先查 `fuser`；重新插拔 USB-C 后看 `ls /dev/ttyUSB*` |
+| 手机重启后 `adb connect <手机IP>:5555` 被拒绝 | OPPO PCLM10 是 Android 9，没有无线调试；无线 adb 靠 USB 里 `adb tcpip 5555` 打开，手机重启后失效，改 `persist.adb.tcp.port` 需要 root | 重启后先用 USB 连一次，执行 `adb -s <序列号> tcpip 5555`，拔线后 `adb connect <手机IP>:5555`；`adb tcpip` 会重启 adbd，别在 `adb install` 或抓日志进行中执行；路由器给手机做 DHCP 固定 IP；长时间实测直接用 USB |
+| `sftool` 探测后串口出现 `msh >`，有 `burn_*`、`is_driver_mode` 命令，`fw` 报 not found | `--after no_reset` 把芯片留在下载 stub，不是固件坏了 | 在 msh 里 `reboot`；以后探测一律带 `--after soft_reset`（2026-12-18，证据 `0220`） |
+| 串口 0 字节、`sftool` 连不上芯片，V1 板没有指示灯 | 电池深度放电（2026-12-17 实测 3472 mV 后失联），不是固件坏 | 接充电器充约 1 小时再读串口；用 `fw`、扫描广播名判断状态，不看灯 |
 | `whoopsie` 长时间 100% CPU | 卡在上传 `/var/crash` 里的大崩溃报告 | 见第 4 节「whoopsie 占满 CPU」 |
 | Kiro 突然退出，崩溃报告 `Signal: 5` | 多半是子进程被外部 SIGTERM 后 GPU 进程不可用，不是 Kiro 自身 bug | 查 `journalctl` 里同一时刻的 OOM 和进程终止记录，见第 4 节 |
 | 晚间盘点把产品标成 blocked | `goal.md` / `handoff.md` 缺失或太久没更新 | 更新产品目录下这两份文件 |
