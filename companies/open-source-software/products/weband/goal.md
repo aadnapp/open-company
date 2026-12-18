@@ -6,6 +6,7 @@
   - 已落实（待办17，2026-11-20）：开发版环境变量改为 `WEBAND_DEV_BUILD=1`，只换广播名；`WEBAND_LOG_PAIR_CODE` 与开发版提示已删；`WEBAND_KEY_DEBUG=1` 仍另加按键调试日志。
 - 硬件（2026-11-17 用户确认）：**主力是参考设备 V1 实物，刷 Weband，板级 `sf32lb52-weband-v1`**。SF32LB52-DevKit-Nano-R16N16（板级 `sf32lb52-weband`）只作开发板用，下文标「仅 Nano」的限制不适用于 V1。
 - **每日主流程测试的端到端用例（2026-12-15 完成，待办78）**：主机仿真「按键 → 录音 → 封存 → 传输 → App 接收」，固件 `8c2361f`、App `4f61880`，证据 `evidence/0211_task_e2e-main-flow/`，已在每日 18:00 主流程测试范围内。遗留：没接板子，没测真实 BLE 与手机；两个发现见 `handoff.md` 待办79、80。
+- **休眠线抬高与 App 低电推送提醒（2026-12-18 用户要求，分支 `low-battery-raise`，待审阅，未合入 main）**：固件 `81ba344` 把休眠线 3400→3500 mV、开机下限 3500→3650 mV（`boards/sf32lb52-weband-v1/Kconfig.board` 的 `WEBAND_V1_SHUTDOWN_MV`、`WEBAND_V1_BOOT_FLOOR_MV`）；App `f943ad8` 在电量 ≤30% 与 ≤22% 各推送一次（`LowBatteryPolicy.kt`）。证据 `evidence/0221_task_low-battery-raise/`。未烧录、未装机、未上板。遗留：V1 电池无法断开、休眠后仍有漏电（待办84）。此前 3400/3500 mV 的取值（里程碑 `1263e2a`、`0141` 实物触发）已被本条取代。
 
 ## 当前阶段目标：阶段 1（Phase 1）原版 App 互通（2026-11-18 用户提出）
 
