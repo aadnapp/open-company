@@ -194,3 +194,10 @@ Weband 的活动记录同时来自 Kiro 与 CodeBuddy 两个终端。Kiro 的采
 - **没覆盖的部分**：不接板子。上板冒烟、BLE 配对与同步、录音与回放仍按第十四节和手动触发的任务做，digest 里不把"主机测试通过"写成"上板通过"。
 - 首次验证 2026-12-14：提交 `217f47f`，固件 14 s、App 17 s 均通过（`evidence/digest.md` 末行）。
 - **端到端用例（2026-12-15，待办78）**：固件 `app/test/host/test_e2e.c`（E2E1–E2E4，已含在 `make check`），App `mobile/shared/src/jvmTest/kotlin/com/bandwo/shared/e2e/ProtocolSampleFlowTest.kt`（含在 `:shared:jvmTest`），两侧读同一份样例 `docs/protocol-samples/`（`.frames`/`.expect`，格式见该目录 README）。`make check` 会把生成结果与入库样例逐字节比对，不同则失败。有意改了行为或协议时，重新生成样例：`cd /home/whole/data/reawork/weband/app/test/host && make e2e-regen`，再更新样例 README，并让 App 侧测试通过。样例里的令牌写 `****`。
+
+## 十七、台架升级测试要改 `VERSION` 文件，不要只设 `WEBAND_FW_VERSION`（2026-12-16）
+- 起因：2026-12-15 经 bandwo App 升级粉壳，构建时只设 `WEBAND_FW_VERSION=2.15.36`。它只改设备上报的 `fw_version`（对参考设备兼容的字段，`app/src/SConscript`），不改 `weband_fw_version`（Weband 自己的版本，来自 `VERSION`，`mb_proto.h` 的 `MB_WEBAND_FW_VERSION`）。App 的升级流程比的是 `weband_fw_version`：升级后设备仍报 2.15.35，App 判「安装后设备版本与目标不符」，设置页「当前固件版本」一直是 2.15.35，「可升级 2.15.35 → 2.15.37」一直在。当时我把它当成 App 的缓存与误报，说错了，App 判得对。
+- 规则：做 OTA 台架测试时，要升到的新版本写进升级包清单的 `weband_fw_version`，同时在**测试构建的工作区里临时改 `VERSION`**（构建后还原，不提交），两个字段一起变。不要只用 `WEBAND_FW_VERSION`。
+- 核对办法：升级后 App 设置页「设备」卡的「固件版本」（`fw_version`）与「固件升级」卡的「当前固件版本」（`weband_fw_version`）应是同一个数；不一致说明构建用错了。
+
+- **V1 板无指示灯**（2026-12-18 用户告知）：Weband V1 与参考设备 V1 一样没有任何指示灯，不能用灯判断供电、充电或开机。判断板子状态靠串口输出、扫描到的广播名、手机 bandwo 日志；串口 0 字节时按「断电或低电休眠」排查。证据 `evidence/0220_oppo_no_adv_check/`。
