@@ -70,6 +70,8 @@ run_product() {
 
 # 护栏 5:全局硬超时——任何一侧卡死超过上限时,整场终止并写 needs-owner(默认 90m)。
 # 用后台计时器实现,子进程随脚本退出被回收。
+# 9>&-:不继承 flock 的 fd 9。否则脚本退出后这个 sleep 仍持锁,
+# 下一场(含当天 18:00 定时跑完后的补跑)会被"previous main-flow still active"挡住。
 GLOBAL_TIMEOUT="${MAIN_FLOW_TIMEOUT:-5400}"
 (
   sleep "$GLOBAL_TIMEOUT"
@@ -77,18 +79,36 @@ GLOBAL_TIMEOUT="${MAIN_FLOW_TIMEOUT:-5400}"
   printf '%s main-flow 全局超时(%ss),请人工检查\n' "$(date '+%F %T')" "$GLOBAL_TIMEOUT" >>"$STATE_DIR/needs-owner.log"
   pkill -P $$ 2>/dev/null || true
   kill $$ 2>/dev/null || true
-) &
+) 9>&- &
 WATCHDOG=$!
-trap 'gr_release_slot; kill "$WATCHDOG" 2>/dev/null || true' EXIT
+# 收尾要连 watchdog 的子进程一起收:kill $WATCHDOG 只杀子 shell,
+# 它 fork 出来的 sleep 会变成孤儿继续占着全局超时计时。
+gr_kill_watchdog() {
+  [ -n "${WATCHDOG:-}" ] || return 0
+  pkill -P "$WATCHDOG" 2>/dev/null || true
+  kill "$WATCHDOG" 2>/dev/null || true
+}
+trap 'gr_release_slot; gr_kill_watchdog' EXIT
 
 export JAVA_HOME="${JAVA_HOME:-/home/whole/data/tools/jdk21}"
 export ANDROID_HOME="${ANDROID_HOME:-/home/whole/Android/Sdk}"; export ANDROID_SDK_ROOT="$ANDROID_HOME"
-WANT=" ${*:-weband} "
+WANT=" ${*:-weband skytv} "
 # Weband:固件侧与 App 侧各自独立(公司准则第九节),一侧失败不影响另一侧。无硬件部分;上板另行手动。
 if [[ "$WANT" == *" weband "* ]]; then
   run_product weband /home/whole/data/reawork/weband main \
     firmware app/test/host "make clean check" \
     app mobile "./gradlew --offline --no-build-cache cleanJvmTest cleanTestDebugUnitTest :shared:jvmTest :androidApp:testDebugUnitTest -q"
+fi
+# SkyTV:电视端主机端单测(公司准则第十七节的固定命令,已写进产品 AGENTS.md)。
+# 只需主机,不依赖真板;真机部分按第四节另行手动触发。
+# tv/ 目录随 feature/tv-m1-core 合并回 main 才出现在 main 工作树上,合并前安静跳过。
+if [[ "$WANT" == *" skytv "* ]]; then
+  if [ -d /home/whole/data/src/skytv/tv ]; then
+    run_product skytv /home/whole/data/src/skytv main \
+      tv tv "./gradlew --no-daemon :core:test :app:testDebugUnitTest"
+  else
+    log "skytv: main 工作树上没有 tv/ 目录(分支未合并),跳过"
+  fi
 fi
 # OpenCompare 只作参考模板,不运营,不登记。
 exit 0
