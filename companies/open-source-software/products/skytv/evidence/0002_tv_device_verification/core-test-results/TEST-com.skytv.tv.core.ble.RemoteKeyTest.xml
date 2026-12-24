@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.skytv.tv.core.ble.RemoteKeyTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-12-24T09:16:57.880Z" hostname="whole-QiTianM415-N000" time="0.011">
+  <properties/>
+  <testcase name="键名映射到 Android KeyEvent 常量名" classname="com.skytv.tv.core.ble.RemoteKeyTest" time="0.006"/>
+  <testcase name="按键码可反查键名" classname="com.skytv.tv.core.ble.RemoteKeyTest" time="0.001"/>
+  <testcase name="按键载荷取首个字节查表" classname="com.skytv.tv.core.ble.RemoteKeyTest" time="0.0"/>
+  <testcase name="键码与契约第六节一致" classname="com.skytv.tv.core.ble.RemoteKeyTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

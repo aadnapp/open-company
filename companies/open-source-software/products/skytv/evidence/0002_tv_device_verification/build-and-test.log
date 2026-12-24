@@ -1,0 +1,160 @@
+> Task :core:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :app:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :app:preBuild UP-TO-DATE
+> Task :app:preDebugBuild UP-TO-DATE
+> Task :app:generateDebugBuildConfig
+> Task :app:checkDebugAarMetadata
+> Task :app:generateDebugResValues
+> Task :app:mapDebugSourceSetPaths
+> Task :app:generateDebugResources
+> Task :core:processResources NO-SOURCE
+> Task :core:processTestResources NO-SOURCE
+> Task :app:packageDebugResources
+> Task :app:createDebugCompatibleScreenManifests
+> Task :app:extractDeepLinksDebug
+> Task :app:parseDebugLocalResources
+> Task :app:processDebugMainManifest
+> Task :app:mergeDebugResources
+> Task :app:processDebugManifest
+> Task :app:javaPreCompileDebug
+> Task :app:processDebugManifestForPackage
+> Task :core:compileKotlin
+> Task :core:compileJava NO-SOURCE
+> Task :core:classes UP-TO-DATE
+> Task :app:preDebugUnitTestBuild UP-TO-DATE
+> Task :app:javaPreCompileDebugUnitTest
+> Task :app:mergeDebugNativeDebugMetadata NO-SOURCE
+> Task :app:mergeDebugShaders
+> Task :app:compileDebugShaders NO-SOURCE
+> Task :app:generateDebugAssets UP-TO-DATE
+> Task :app:mergeDebugAssets
+> Task :app:compressDebugAssets
+> Task :core:jar
+> Task :app:desugarDebugFileDependencies
+> Task :app:checkDebugDuplicateClasses
+> Task :app:mergeDebugJniLibFolders
+> Task :app:processDebugResources
+> Task :app:mergeLibDexDebug
+> Task :app:mergeDebugNativeLibs NO-SOURCE
+> Task :app:stripDebugDebugSymbols NO-SOURCE
+> Task :app:validateSigningDebug
+> Task :app:writeDebugAppMetadata
+> Task :app:writeDebugSigningConfigVersions
+> Task :core:compileTestKotlin
+> Task :core:compileTestJava NO-SOURCE
+> Task :core:testClasses UP-TO-DATE
+
+> Task :app:compileDebugKotlin
+w: file:///home/whole/data/src/skytv-wt/tv-m1/tv/app/src/main/kotlin/com/skytv/tv/ble/BleGattClient.kt:183:41 'var value: ByteArray!' is deprecated. Deprecated in Java.
+w: file:///home/whole/data/src/skytv-wt/tv-m1/tv/app/src/main/kotlin/com/skytv/tv/ble/BleGattClient.kt:194:43 'var value: ByteArray!' is deprecated. Deprecated in Java.
+
+> Task :core:test
+
+AsrLogFileTest > 滚动文件名带 log1 后缀 PASSED
+
+AsrLogFileTest > 候选路径覆盖实测目录与滚动文件 PASSED
+
+AsrLogFileTest > 访问状态区分缺失与无权限 PASSED
+
+AsrLogFileTest > 无权限提示给出 media_rw 与 All Files Access 处置 PASSED
+
+AsrLogFileTest > 文件名按 yyyyMMdd 取当天日志 PASSED
+
+AsrLogFileTest > 缺失提示说明语音栈还没写日志 PASSED
+
+AsrLogParserTest > 空结果对象返回 null PASSED
+
+AsrLogParserTest > nlu_rec 优先于 var PASSED
+
+AsrLogParserTest > 非识别结果行返回 null PASSED
+
+AsrLogParserTest > 流式中间结果只有 var 时也能取出文本但非最终 PASSED
+
+AsrLogParserTest > rec 优先于 nlu_rec PASSED
+
+AsrLogParserTest > 解析实测格式的最终结果 PASSED
+
+AsrLogParserTest > 非法 JSON 返回 null PASSED
+
+BleFrameCodecTest > 默认 MTU 降级时按 20 字节上限编码 PASSED
+
+BleFrameCodecTest > 载荷超过协商上限时报错 PASSED
+
+BleFrameCodecTest > 编码后按 type len payload 排列 PASSED
+
+BleFrameCodecTest > 未知 type 报 UnknownType PASSED
+
+BleFrameCodecTest > 截断帧报 Truncated PASSED
+
+BleFrameCodecTest > 空载荷帧可解码 PASSED
+
+BleFrameCodecTest > 编解码往返保留载荷 PASSED
+
+BleFrameCodecTest > 长度不足两字节时解码失败 PASSED
+
+RemoteKeyTest > 键名映射到 Android KeyEvent 常量名 PASSED
+
+RemoteKeyTest > 按键码可反查键名 PASSED
+
+RemoteKeyTest > 按键载荷取首个字节查表 PASSED
+
+RemoteKeyTest > 键码与契约第六节一致 PASSED
+
+> Task :app:compileDebugJavaWithJavac
+> Task :app:bundleDebugClassesToRuntimeJar
+> Task :app:bundleDebugClassesToCompileJar
+> Task :app:processDebugJavaRes
+> Task :app:mergeExtDexDebug
+> Task :app:dexBuilderDebug
+> Task :app:compileDebugUnitTestKotlin
+> Task :app:compileDebugUnitTestJavaWithJavac NO-SOURCE
+> Task :app:mergeDebugGlobalSynthetics
+> Task :app:processDebugUnitTestJavaRes
+
+> Task :core:test
+
+BailianRealtimeClientTest > 握手带鉴权头并能发送事件 PASSED
+
+BailianRealtimeClientTest > 默认端点为业务空间专属域名 PASSED
+
+BailianRealtimeClientTest > 凭据文件解析出工作空间与密钥 PASSED
+
+RealtimeEventsTest > 工具定义带参数说明 PASSED
+
+RealtimeEventsTest > session update 带模态 音色与工具集 PASSED
+
+RealtimeEventsTest > ASR 文本走 conversation item create 的 input_text PASSED
+
+RealtimeEventsTest > response create 事件名正确 PASSED
+
+RealtimeEventsTest > 屏幕帧走 input image buffer append PASSED
+
+RealtimeEventsTest > 工具集只含遥控器语义动作 PASSED
+
+RealtimeEventsTest > 动作结果回传带 call_id PASSED
+
+RealtimeSessionTest > 空闲超过窗口自动关闭会话 PASSED
+
+RealtimeSessionTest > 连续失败超过上限进入 FAILED 需人工 reset PASSED
+
+RealtimeSessionTest > 失败未超上限时回到 IDLE 可再次触发 PASSED
+
+RealtimeSessionTest > ASR 结果驱动建立会话并下发文本 PASSED
+
+RealtimeSessionTest > function call 触发动作执行并回传结果 PASSED
+
+RealtimeSessionTest > 空文本不触发会话 PASSED
+
+RealtimeSessionTest > 连接建立前到达的文本排队后补发 PASSED
+
+RealtimeSessionTest > 会话中新的 ASR 结果打断未完成动作 PASSED
+
+> Task :app:testDebugUnitTest
+> Task :app:mergeProjectDexDebug
+> Task :app:mergeDebugJavaResource
+> Task :app:packageDebug
+> Task :app:createDebugApkListingFileRedirect
+> Task :app:assembleDebug
+
+BUILD SUCCESSFUL in 11s
+45 actionable tasks: 45 executed

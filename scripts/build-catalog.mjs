@@ -41,6 +41,10 @@ const BILINGUAL_METADATA = {
         zh: "SF32LB52 硬件固件复刻：配备 2 项按需值班任务（构建烧录串口基线、按里程碑移植功能），均需真实开发板在线，不挂定时。",
         en: "SF32LB52 hardware firmware clone with 2 on-demand shifts (build/flash/serial baseline, milestone-based feature porting). Both need a real dev board, so neither is scheduled.",
       },
+      skytv: {
+        zh: "把 skyphone 改造成用国内合适的大模型在国内电视上运行（电视系统代码可修改）；按公司准则第二十二节与其它产品完全隔离。",
+        en: "Adapting skyphone to run on domestic TVs with a suitable domestic LLM (TV system code is modifiable); fully isolated from other products per company standard §22.",
+      },
     },
   },
 };

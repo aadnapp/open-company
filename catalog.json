@@ -93,6 +93,20 @@
           ]
         },
         {
+          "id": "skytv",
+          "title": "SkyTV",
+          "lifecycle": "incubating",
+          "git": "git@github.com:aadnapp/skytv.git",
+          "branch": "main",
+          "summary": {
+            "zh": "把 skyphone 改造成用国内合适的大模型在国内电视上运行（电视系统代码可修改）；按公司准则第二十二节与其它产品完全隔离。",
+            "en": "Adapting skyphone to run on domestic TVs with a suitable domestic LLM (TV system code is modifiable); fully isolated from other products per company standard §22."
+          },
+          "projectsCount": 1,
+          "tasksCount": 0,
+          "tasks": []
+        },
+        {
           "id": "weband",
           "title": "Weband",
           "lifecycle": "incubating",

@@ -1,0 +1,14 @@
+spec: open-company/v0
+id: skytv
+title: SkyTV
+lifecycle: incubating
+source:
+  git: git@github.com:aadnapp/skytv.git
+  branch: main
+groups:
+  - id: tv
+    title: 电视端与 BLE 研发
+projects:
+  - id: tv
+    title: Android 12 电视端与 BLE 控制
+    group: tv
