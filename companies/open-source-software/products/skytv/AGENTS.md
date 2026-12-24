@@ -29,7 +29,10 @@
 - **已确认**（2026-12-24 第四次拍板，答复第三次拍板遗留的四项待定）：BLE 设备传送语音**暂不启用**；会话触发按**ASR 结果驱动 + 短会话窗口**；ASR 以**文本**送百炼 Realtime（`conversation.item.create`）；电视 ASR 的**物理拾音路径不追究**，直接取结果。旧条目保留并注明答复，以第一节对应条目与 `docs/research-2026-12-24.md` 第六节为准。
 - **百炼开通与凭据**（2026-12-24 已到位并验证通过）：华北2（北京）地域已开通，凭据存 `~/.config/skytv/env`（权限 600），变量 `DASHSCOPE_API_KEY` / `BAILIAN_WORKSPACE_ID`；仓库内只写变量名与 `****`，不写真实值。连通性已验证：`compatible-mode/v1/models` 返回 200，Realtime WebSocket 返回 101 并收到 `session.created`（`model=qwen3.8-omni-flash-realtime`）。开通与获取步骤见调研文档 7.6 节。
 - **电视端工程**（2026-12-24 已建立）：`tv/` Gradle 工程，分 `:core` 纯 JVM（BLE 帧编解码、遥控器键码映射、ASR 日志解析、百炼 Realtime 事件与会话状态机、WebSocket 客户端）与 `:app` Android 12 系统应用（常驻前台服务、ASR 日志监听、`MediaProjection` 采集、按键注入、BLE GATT 控制通道）；工程说明见 `tv/README.md`。电视端包结构统一在 `com.skytv.tv` 下（子包 `asr`/`ble`/`capture`/`input`/`log`/`session`），清单用相对名，与类包严格一致——真机首装曾因清单相对名与类包不符直接 `ClassNotFoundException`。已在分支 `feature/tv-m1-core` 提交两次：`c2db11a`（工程骨架与主机端单测基线）、`2a0f0d2`（包结构统一 + 真机权限/时序/注入边界修正，含 `demos/speechprobe/` 源码入库）；合并回 `main` 需用户确认。
-- **主流程测试固定命令**（2026-12-24 已固定）：`cd /home/whole/data/src/skytv/tv && ./gradlew --no-daemon :core:test :app:testDebugUnitTest`。覆盖 BLE 帧编解码、遥控器键码映射、电视本机 ASR 日志解析与访问分级、百炼 Realtime 事件编解码与会话状态机（离线 mock），共 **45 项**（`:core` 43 + `:app` 2），全绿；证据见 `evidence/0001_tv_host_unit_tests/`、`evidence/0002_tv_device_verification/`。`scripts/cron/daily-main-flow.sh` 的登记仍未执行（CodeBuddy 不修改 `scripts/cron/`，登记动作交由用户或 Kiro 侧执行）。
+- **主流程测试固定命令**（2026-12-24 已固定）：分支合并前跑工作树路径，分支合并回 `main` 后跑主仓路径，两条命令等价：
+  - 分支未合并（当前）：`cd /home/whole/data/src/skytv-wt/tv-m1/tv && ./gradlew --no-daemon :core:test :app:testDebugUnitTest`
+  - 合并后：`cd /home/whole/data/src/skytv/tv && ./gradlew --no-daemon :core:test :app:testDebugUnitTest`
+  覆盖 BLE 帧编解码、遥控器键码映射、电视本机 ASR 日志解析与访问分级、百炼 Realtime 事件编解码与会话状态机（离线 mock），共 **45 项**（`:core` 43 + `:app` 2），全绿；证据见 `evidence/0001_tv_host_unit_tests/`、`evidence/0002_tv_device_verification/`。`scripts/cron/daily-main-flow.sh` 的登记仍未执行（CodeBuddy 不修改 `scripts/cron/`，登记动作交由用户或 Kiro 侧执行）。
 - **待定项**：目标电视的具体刷写镜像与构建方式；平台签名构建下按键注入的实际效果（普通安装已被系统拒绝）；BLE 设备固件的实际硬件与开发板（仅控制通道所需）；值班任务文件与主流程测试的 cron 登记。
 
 ## 四、沟通语言
