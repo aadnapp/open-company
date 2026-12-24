@@ -1,0 +1,25 @@
+### 回归环境
+设备：Hisense_TV / Android 12 / SDK 31（192.168.1.8:5555，普通安装 uid 10073）
+提交：1d8ea7d fix(tv): 修 ASR 日志截断导致的历史结果重放
+
+### 1. 服务启动（监听从文件末尾开始，不重放当天历史）
+12-24 17:35:56.746  2922  2922 I SkyTV/Asr: 开始监听 /sdcard/speech/logs
+12-24 17:35:56.809  2922  2943 I SkyTV/Asr: 监听 /sdcard/speech/logs/20261224.log size=2168828
+
+### 2. 新鲜结果正常上报（探针时间戳取设备当前时间）
+12-24 17:36:08.085  2922  2943 I SkyTV/Asr: ASR rec=skytv截断回归自检 eof=true conf=0.95
+
+### 3. 截断回滚：修前会重放 65 条（其中 11 条 eof=1），修后重放 0 条
+12-24 17:36:10.257  2922  2943 I SkyTV/Asr: 日志被截断 2169271 -> 2169089，从新末尾继续
+12-24 17:36:59.687  2922  2943 I SkyTV/Asr: 日志被截断 2173447 -> 2173297，从新末尾继续
+本轮 ASR 结果上报总条数（应为 1，只有那条新鲜探针）：
+1
+
+### 4. 旧时间戳结果被丢弃，不再当成新结果上报
+12-24 17:36:57.281  2922  2943 I SkyTV/Asr: 丢弃 1 条历史结果（日志时间早于监听起点，多为日志截断或轮转导致的重放）最新一条=历史结果应被丢弃
+
+### 5. 服务健康
+  * ServiceRecord{e26ca57 u0 com.skytv.tv/.SkyTvService}
+    isForeground=true foregroundId=1001 foregroundNoti=Notification(channel=skytv-voice shortcut=null contentView=null vibrate=null sound=null defaults=0x0 flags=0x62 color=0x00000000 vis=PRIVATE)
+崩溃计数：
+0

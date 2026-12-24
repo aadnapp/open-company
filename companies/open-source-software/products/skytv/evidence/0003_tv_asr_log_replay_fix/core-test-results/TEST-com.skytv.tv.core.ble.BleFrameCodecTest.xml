@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.skytv.tv.core.ble.BleFrameCodecTest" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-12-24T09:38:16.509Z" hostname="whole-QiTianM415-N000" time="0.068">
+  <properties/>
+  <testcase name="默认 MTU 降级时按 20 字节上限编码" classname="com.skytv.tv.core.ble.BleFrameCodecTest" time="0.0"/>
+  <testcase name="载荷超过协商上限时报错" classname="com.skytv.tv.core.ble.BleFrameCodecTest" time="0.019"/>
+  <testcase name="编码后按 type len payload 排列" classname="com.skytv.tv.core.ble.BleFrameCodecTest" time="0.002"/>
+  <testcase name="未知 type 报 UnknownType" classname="com.skytv.tv.core.ble.BleFrameCodecTest" time="0.009"/>
+  <testcase name="截断帧报 Truncated" classname="com.skytv.tv.core.ble.BleFrameCodecTest" time="0.001"/>
+  <testcase name="空载荷帧可解码" classname="com.skytv.tv.core.ble.BleFrameCodecTest" time="0.001"/>
+  <testcase name="编解码往返保留载荷" classname="com.skytv.tv.core.ble.BleFrameCodecTest" time="0.001"/>
+  <testcase name="长度不足两字节时解码失败" classname="com.skytv.tv.core.ble.BleFrameCodecTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

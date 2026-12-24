@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.skytv.tv.core.asr.AsrLogFreshnessTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-12-24T09:38:16.308Z" hostname="whole-QiTianM415-N000" time="0.028">
+  <properties/>
+  <testcase name="时间早于监听起点容忍窗口的结果判为过期" classname="com.skytv.tv.core.asr.AsrLogFreshnessTest" time="0.001"/>
+  <testcase name="容忍窗口按监听起点往前推" classname="com.skytv.tv.core.asr.AsrLogFreshnessTest" time="0.001"/>
+  <testcase name="没有时间戳不判过期" classname="com.skytv.tv.core.asr.AsrLogFreshnessTest" time="0.026"/>
+  <testcase name="默认容忍窗口是五分钟" classname="com.skytv.tv.core.asr.AsrLogFreshnessTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
