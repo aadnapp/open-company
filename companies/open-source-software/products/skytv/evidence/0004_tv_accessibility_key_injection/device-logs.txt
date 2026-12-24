@@ -1,0 +1,47 @@
+# 真机日志:无障碍落键自检(Hisense_TV / Android 12 / SDK 31 / 192.168.1.8:5555)
+# 抓取时间 2026-12-24 18:26;命令: adb shell am startservice -n com.skytv.tv/.SkyTvService --es selftest <KEY>
+# 说明:服务侧自检不弹界面,焦点留在被测应用;logcat 缓冲有限,分两批抓,第一批 HOME/BACK/OK/DOWN,第二批 VOLUME_UP/VOLUME_DOWN/MENU。
+
+## 第一批:全局动作与节点操作
+12-24 18:24:35.497 I/SkyTV/Service( 7507): 服务启动 startId=9
+12-24 18:24:35.498 I/SkyTV/SelfTest( 7507): 自检开始 策略=AccessibilityService 原语落键（回落：反射 InputManager.injectInputEvent） 可用=true 无障碍已连接=true 反射INJECT_EVENTS=false key=HOME
+12-24 18:24:35.506 I/SkyTV/A11yInjector( 7507): 全局动作 key=HOME action=2 结果=true
+12-24 18:24:35.506 I/SkyTV/SelfTest( 7507): 自检结束 key=HOME 结果=true
+12-24 18:24:36.832 I/SkyTV/Service( 7507): 服务启动 startId=10
+12-24 18:24:36.832 I/SkyTV/SelfTest( 7507): 自检开始 策略=AccessibilityService 原语落键（回落：反射 InputManager.injectInputEvent） 可用=true 无障碍已连接=true 反射INJECT_EVENTS=false key=BACK
+12-24 18:24:36.837 I/SkyTV/A11yInjector( 7507): 全局动作 key=BACK action=1 结果=true
+12-24 18:24:36.838 I/SkyTV/SelfTest( 7507): 自检结束 key=BACK 结果=true
+12-24 18:24:38.176 I/SkyTV/Service( 7507): 服务启动 startId=11
+12-24 18:24:38.177 I/SkyTV/SelfTest( 7507): 自检开始 策略=AccessibilityService 原语落键（回落：反射 InputManager.injectInputEvent） 可用=true 无障碍已连接=true 反射INJECT_EVENTS=false key=OK
+12-24 18:24:38.221 I/SkyTV/A11y( 7507): 焦点节点点击 结果=true 描述=android.widget.RelativeLayout 'null'
+12-24 18:24:38.221 I/SkyTV/SelfTest( 7507): 自检结束 key=OK 结果=true
+12-24 18:24:39.516 I/SkyTV/Service( 7507): 服务启动 startId=12
+12-24 18:24:39.517 I/SkyTV/SelfTest( 7507): 自检开始 策略=AccessibilityService 原语落键（回落：反射 InputManager.injectInputEvent） 可用=true 无障碍已连接=true 反射INJECT_EVENTS=false key=DOWN
+12-24 18:24:40.067 I/SkyTV/A11y( 7507): 焦点移动 方向=DOWN 结果=true 描述=android.widget.RelativeLayout 'null'
+12-24 18:24:40.068 I/SkyTV/SelfTest( 7507): 自检结束 key=DOWN 结果=true
+
+## 第二批:音量与菜单键(菜单键如实报不支持,回落反射因无 INJECT_EVENTS 也会被系统拒绝)
+12-24 18:24:47.431 I/SkyTV/Service( 7507): 服务启动 startId=13
+12-24 18:24:47.431 I/SkyTV/SelfTest( 7507): 自检开始 策略=AccessibilityService 原语落键（回落：反射 InputManager.injectInputEvent） 可用=true 无障碍已连接=true 反射INJECT_EVENTS=false key=VOLUME_UP
+12-24 18:24:47.436 I/SkyTV/A11yInjector( 7507): 音量调整 key=VOLUME_UP 结果=true
+12-24 18:24:47.436 I/SkyTV/SelfTest( 7507): 自检结束 key=VOLUME_UP 结果=true
+12-24 18:24:48.781 I/SkyTV/Service( 7507): 服务启动 startId=14
+12-24 18:24:48.782 I/SkyTV/SelfTest( 7507): 自检开始 策略=AccessibilityService 原语落键（回落：反射 InputManager.injectInputEvent） 可用=true 无障碍已连接=true 反射INJECT_EVENTS=false key=VOLUME_DOWN
+12-24 18:24:48.786 I/SkyTV/A11yInjector( 7507): 音量调整 key=VOLUME_DOWN 结果=true
+12-24 18:24:48.786 I/SkyTV/SelfTest( 7507): 自检结束 key=VOLUME_DOWN 结果=true
+12-24 18:24:50.135 I/SkyTV/Service( 7507): 服务启动 startId=15
+12-24 18:24:50.136 I/SkyTV/SelfTest( 7507): 自检开始 策略=AccessibilityService 原语落键（回落：反射 InputManager.injectInputEvent） 可用=true 无障碍已连接=true 反射INJECT_EVENTS=false key=MENU
+12-24 18:24:50.137 E/SkyTV/A11yInjector( 7507): 这台设备的无障碍接口没有等价能力 key=MENU
+12-24 18:24:50.137 E/SkyTV/Injector( 7507): 主路注入失败，回落到 反射 InputManager.injectInputEvent key=MENU
+12-24 18:24:50.138 I/SkyTV/Injector( 7507): 未持有 android.permission.INJECT_EVENTS，系统可能在分发阶段拒绝注入 key=MENU
+12-24 18:24:50.140 I/SkyTV/Injector( 7507): 注入按键 MENU(0x19) x1 已提交 INJECT_EVENTS=false
+12-24 18:24:50.141 I/SkyTV/SelfTest( 7507): 自检结束 key=MENU 结果=true
+--- 凭据与策略日志(服务启动时打的) ---
+12-24 18:24:47.431 I/SkyTV/Service( 7507): 服务启动 startId=13
+12-24 18:24:48.781 I/SkyTV/Service( 7507): 服务启动 startId=14
+12-24 18:24:50.135 I/SkyTV/Service( 7507): 服务启动 startId=15
+12-24 18:24:50.137 E/SkyTV/Injector( 7507): 主路注入失败，回落到 反射 InputManager.injectInputEvent key=MENU
+12-24 18:24:50.138 I/SkyTV/Injector( 7507): 未持有 android.permission.INJECT_EVENTS，系统可能在分发阶段拒绝注入 key=MENU
+12-24 18:24:50.140 I/SkyTV/Injector( 7507): 注入按键 MENU(0x19) x1 已提交 INJECT_EVENTS=false
+12-24 18:24:55.115 I/SkyTV/Service(  516): 百炼凭据来源=/sdcard/skytv/env workspace=ws-fmvrgouu1vnl65hi
+12-24 18:24:55.116 I/SkyTV/Service(  516): 百炼配置就绪 workspace=ws-fmvrgouu1vnl65hi
