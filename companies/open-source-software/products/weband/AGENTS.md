@@ -69,7 +69,7 @@
 - **M0 构建烧录基线**：SDK v2.5 + 工具链 14.2.1 在 Nano 板上编译 `hello_world`，经 `sftool` 烧录，串口出现示例 `main.c` 打印的 `Hello world!`，且启动横幅的构建日期与 commit 与本次构建一致、`msh />` 可交互。（`Hello RT-Thread!` 只是镜像里的字符串指纹，示例启动时不会打印，不作判据。）
 - **M1 板级工程与外设清点**：从 `nano_*` 克隆出 `weband` 板级；盘点 DevKit-Nano 实有外设，缺哪些写进文档；分区表按实际 Flash 容量核对（16 MB NOR 能原样放下参考设备的分区布局，不重排）。
   - 板级 `sf32lb52-weband` 在 Weband 仓库 `boards/` 下，**树外**，经 `--board_search_path` 接入；构建统一用 `scripts/build.sh`（会校验 SDK commit）。
-  - **SDK 补丁（2026-12-02 用户定，方案 2a）**：原则上不改 SDK；确实没法在板级或应用层解决的，允许极小的补丁，放在 Weband 仓库 `patches/sifli-sdk/NNNN-<主题>.patch`，由 `scripts/build.sh` 在编译前检查并自动打上（已打上则跳过，打不上就报错停止）。SDK 仍固定在 `87d5700a`，补丁不提交进 SDK 仓库；升级 SDK 时要逐个重新核对补丁。补丁只加钩子、不改原有行为（默认实现为空），文件头写明编号与原因。现有：`0001-charger-vbat-high-hook.patch`（充电驱动在 vbat high 关掉充电器后调用板级钩子，待办18）。
+  - **SDK 补丁（2026-12-02 用户定，方案 2a）**：原则上不改 SDK；确实没法在板级或应用层解决的，允许极小的补丁，放在 Weband 仓库 `patches/sifli-sdk/NNNN-<主题>.patch`，由 `scripts/build.sh` 在编译前检查并自动打上（已打上则跳过，打不上就报错停止）。SDK 仍固定在 `87d5700a`，补丁不提交进 SDK 仓库；升级 SDK 时要逐个重新核对补丁。补丁只加钩子、不改原有行为（默认实现为空），文件头写明编号与原因。现有：`0001-charger-vbat-high-hook.patch`（充电驱动在 vbat high 关掉充电器后调用板级钩子，待办18）。`0002-sd-spi-error-paths.patch`（2026-12-24 用户授权，待办111，Weband `5286854`：SD NAND SPI 错误路径四项加固，写错与短写返回错误码而不是断言；**这一项超出「只加钩子、不改原有行为」**，是用户逐项授权的例外，不作先例；台架证据 `evidence/0260_task_todo111_sd_spi_patch/`，未做 SPI 故障注入）。
   - 外设清点结果见 Weband 仓库 `docs/hardware-inventory.md`：BLE、PSRAM、电源键 PA34 板上就有。第 2 节已按 V1 改写（主控、模拟麦、SD NAND、片内充电、IMU；圆屏只作记录），V2 的 PDM / 墨水屏 / LGS4056 引脚移到 2b 只作记录；V1 待核实项见 C5。
 - **M2 BLE 控制协议**：实现 `pair_begin` / `pair_commit` / `auth` / `unpair` / `arm_ota`（5 分钟窗口）与 `MBWP` 二进制壁纸帧的会话与访问控制；配对令牌持久化。
 
