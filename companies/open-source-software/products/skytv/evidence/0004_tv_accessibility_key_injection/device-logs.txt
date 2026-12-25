@@ -43,5 +43,5 @@
 12-24 18:24:50.137 E/SkyTV/Injector( 7507): 主路注入失败，回落到 反射 InputManager.injectInputEvent key=MENU
 12-24 18:24:50.138 I/SkyTV/Injector( 7507): 未持有 android.permission.INJECT_EVENTS，系统可能在分发阶段拒绝注入 key=MENU
 12-24 18:24:50.140 I/SkyTV/Injector( 7507): 注入按键 MENU(0x19) x1 已提交 INJECT_EVENTS=false
-12-24 18:24:55.115 I/SkyTV/Service(  516): 百炼凭据来源=/sdcard/skytv/env workspace=ws-fmvrgouu1vnl65hi
-12-24 18:24:55.116 I/SkyTV/Service(  516): 百炼配置就绪 workspace=ws-fmvrgouu1vnl65hi
+12-24 18:24:55.115 I/SkyTV/Service(  516): 百炼凭据来源=/sdcard/skytv/env workspace=****
+12-24 18:24:55.116 I/SkyTV/Service(  516): 百炼配置就绪 workspace=****
