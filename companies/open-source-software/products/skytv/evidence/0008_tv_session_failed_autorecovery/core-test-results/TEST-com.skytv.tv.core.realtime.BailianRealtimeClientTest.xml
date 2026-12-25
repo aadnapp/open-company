@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.skytv.tv.core.realtime.BailianRealtimeClientTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-25T10:47:03.625Z" hostname="whole-QiTianM415-N000" time="0.978">
+  <properties/>
+  <testcase name="握手带鉴权头并能发送事件" classname="com.skytv.tv.core.realtime.BailianRealtimeClientTest" time="0.952"/>
+  <testcase name="默认端点为业务空间专属域名" classname="com.skytv.tv.core.realtime.BailianRealtimeClientTest" time="0.015"/>
+  <testcase name="凭据文件解析出工作空间与密钥" classname="com.skytv.tv.core.realtime.BailianRealtimeClientTest" time="0.011"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

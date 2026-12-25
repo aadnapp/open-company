@@ -1,0 +1,9 @@
+12-25 18:50:07.748  5829  5882 I SkyTV/Session: 故障冷却结束（10000 ms），自动重建会话
+12-25 18:50:07.748  5829  5882 I SkyTV/Session: 会话已 reset，可接受新的音频输入
+12-25 18:50:07.749  5829  5882 I SkyTV/Session: 音频直驱：建立会话
+12-25 18:50:07.785  5829  5887 I SkyTV/Session: 连接失败（第 1 次）: Failed to connect to ws-fmvrgouu1vnl65hi.cn-beijing.maas.aliyuncs.com/47.94.20.201:443
+12-25 18:50:07.813  5829  5882 I SkyTV/Session: 音频直驱：建立会话
+12-25 18:50:07.840  5829  5887 I SkyTV/Session: 连接失败（第 2 次）: Failed to connect to ws-fmvrgouu1vnl65hi.cn-beijing.maas.aliyuncs.com/47.94.20.201:443
+12-25 18:50:07.848  5829  5882 I SkyTV/Session: 音频直驱：建立会话
+12-25 18:50:07.878  5829  5887 I SkyTV/Session: 连续失败 3 次（上限 2），进入故障态，10000 ms 后自动重试: Failed to connect to ws-fmvrgouu1vnl65hi.cn-beijing.maas.aliyuncs.com/47.94.20.201:443
+12-25 18:50:07.884  5829  5882 I SkyTV/Session: 会话处于 FAILED，9995 ms 后自动重试；已忽略音频帧
