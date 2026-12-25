@@ -206,3 +206,8 @@ Weband 的活动记录同时来自 Kiro 与 CodeBuddy 两个终端。Kiro 的采
 - 起因：2026-12-21 09:5x 华为、18:5x OPPO 两次提示「转写组件未安装」。两次都是在干净 worktree 里构建 APK 后 `adb install -r` 覆盖安装；`mobile/androidApp/libs/sherpa-onnx-notts-1.13.4.aar` 在 `.gitignore`（`androidApp/libs/`）里，不入库，worktree 里没有，APK 就没带转写运行时（263 MB，带 AAR 的是 271 MB 以上）。前一次见 `evidence/0231_huawei_log_soak_analysis/`，第二次见 `evidence/0234_todo77_ota_2_15_47/`（方案同 0231 修复）。
 - 规则：任何在 worktree 里构建、要装到手机的 APK，构建前先把主工作区的 `mobile/androidApp/libs/sherpa-onnx-notts-1.13.4.aar`（SHA-256 `70bc9045…eabd`）复制进该 worktree 的 `mobile/androidApp/libs/`；装机前核对 APK 带运行时，不带不装。
 - 核对办法：`unzip -l <apk> | grep libsherpa-onnx-jni.so` 有一行；APK 体积约 271 MB 以上；装机后转写页没有「转写组件未安装」。OTA 构建的临时 assets（`assets/ota/`）与此无关，构建后照旧清理。
+
+## 十九、设备只有一个 Type-C：充电与串口二选一，接串口时不能判断充电（2026-12-25）
+- 起因：2026-12-25 白壳 V1 接着串口读 `batt` 报 `vbus=0 charging=0`，被记成待办115「充电线或接口可能有问题」。用户指出：设备只有一个 Type-C，要么充电要么接串口，没有单独焊串口线，接串口时本来就没有 VBUS。待办115 已删除。
+- 规则：判断充电是否正常，不要在接串口时读 `batt` 的 `vbus`；用板内电池日志 `batt.csv` 的 `E` 事件（`charger plugged in`、`charger unplugged`、`boot ... vbus=1`），它们经蓝牙传到手机（`docs/protocol.md` 第 10 节，手机 `/sdcard/Android/data/com.bandwo/files/logs/device-batt-*.csv`）或用 `scripts/battlog_pull.py` 拉回。需要串口同时看日志时，接串口前先用充电器充，拔掉充电器再接串口，记下时间对照日志。
+- 核对办法：`grep -a 'charger\|vbus=' device-batt-*.csv` 看充电事件和开机时 `vbus`；证据 `evidence/0269_todo83_batt_cross_hibernate_oppo_devlog/`。
