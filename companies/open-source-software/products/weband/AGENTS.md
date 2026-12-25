@@ -201,3 +201,8 @@ Weband 的活动记录同时来自 Kiro 与 CodeBuddy 两个终端。Kiro 的采
 - 核对办法：升级后 App 设置页「设备」卡的「固件版本」（`fw_version`）与「固件升级」卡的「当前固件版本」（`weband_fw_version`）应是同一个数；不一致说明构建用错了。
 
 - **V1 板无指示灯**（2026-12-18 用户告知）：Weband V1 与参考设备 V1 一样没有任何指示灯，不能用灯判断供电、充电或开机。判断板子状态靠串口输出、扫描到的广播名、手机 bandwo 日志；串口 0 字节时按「断电或低电休眠」排查。证据 `evidence/0220_oppo_no_adv_check/`。
+
+## 十八、在 worktree 构建 App 必须带 sherpa AAR，装机前验证（2026-12-21）
+- 起因：2026-12-21 09:5x 华为、18:5x OPPO 两次提示「转写组件未安装」。两次都是在干净 worktree 里构建 APK 后 `adb install -r` 覆盖安装；`mobile/androidApp/libs/sherpa-onnx-notts-1.13.4.aar` 在 `.gitignore`（`androidApp/libs/`）里，不入库，worktree 里没有，APK 就没带转写运行时（263 MB，带 AAR 的是 271 MB 以上）。前一次见 `evidence/0231_huawei_log_soak_analysis/`，第二次见 `evidence/0234_todo77_ota_2_15_47/`（方案同 0231 修复）。
+- 规则：任何在 worktree 里构建、要装到手机的 APK，构建前先把主工作区的 `mobile/androidApp/libs/sherpa-onnx-notts-1.13.4.aar`（SHA-256 `70bc9045…eabd`）复制进该 worktree 的 `mobile/androidApp/libs/`；装机前核对 APK 带运行时，不带不装。
+- 核对办法：`unzip -l <apk> | grep libsherpa-onnx-jni.so` 有一行；APK 体积约 271 MB 以上；装机后转写页没有「转写组件未安装」。OTA 构建的临时 assets（`assets/ota/`）与此无关，构建后照旧清理。
