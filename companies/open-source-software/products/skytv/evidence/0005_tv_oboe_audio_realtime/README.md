@@ -4,7 +4,8 @@
 代码仓：`git@github.com:aadnapp/skytv.git`（本地 `/home/whole/data/src/skytv`）
 分支：`feature/tv-m1-core`（独立工作树 `/home/whole/data/src/skytv-wt/tv-m1`）
 提交：`9ae6439` feat(tv): 改用 Oboe 采集 PCM 并让音频直驱百炼 Realtime、
-`dd3c4ed` chore(tv): 移除暂停的 ALSA ioctl 反射实现
+`dd3c4ed` chore(tv): 移除暂停的 ALSA ioctl 反射实现、
+`7239a18` fix(tv): 修入口页点开即退回桌面并显示权限与服务状态
 真机：Hisense_TV，Android 12（SDK 31），`192.168.1.8:5555`，普通安装，已禁用 `com.aispeech.dui.dds.tvassistant`
 
 ## 起因与口径变更
@@ -97,6 +98,18 @@ SkyTV/Service: PCM采集 帧数=12441 帧长=6144字节=12288 峰值=31~170 累�
 约 6.5 分钟连续采集与音频上行，无 `error` / 断连 / 重启；帧长 6144 shorts = 12288 字节，
 符合 `512 × 12 × 2` 契约。
 
+## 入口页「应用无法打开」修复（2026-12-25，`7239a18`）
+
+真机点桌面图标后一闪退回桌面。logcat 定位：`PermissionActivity.onCreate` 在蓝牙权限已授予时立刻
+`finish()`，随后仍执行 `requestAllFilesAccess()` 跳 `Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION`，
+这台电视没有对应设置 Activity，抛 `ActivityNotFoundException: No Activity found to handle Intent`。
+音频直驱后凭据在应用私有目录，**「所有文件访问」已不再需要**。
+
+改为常驻状态页：按需申请 `RECORD_AUDIO` + 蓝牙权限，显示录音/蓝牙/无障碍/常驻服务/音频采集/百炼凭据状态，
+提供「申请权限」「启动服务」按钮并每秒刷新；自检入口 `runSelfTestIfRequested` 保留。真机从桌面启动后
+`mResumedActivity=com.skytv.tv/.PermissionActivity` 稳定停留，点「启动服务」后状态全部变为「已就绪」
+（截图 `app-entry.png`），88 项单测仍全绿。
+
 ## 未做项
 
 - 真机对着电视说话触发 `speech_started` → 工具调用 → 焦点变化的完整语音闭环未验证（WebSocket 会话已建立、音频持续上行无报错）。
@@ -110,3 +123,4 @@ SkyTV/Service: PCM采集 帧数=12441 帧长=6144字节=12288 峰值=31~170 累�
 - `build-and-test.log`：构建与 88 项单测日志。
 - `core-test-results/`、`app-test-results/`：JUnit XML。
 - `device-logs.txt`：真机 Oboe 流信息、会话建立与连续 PCM 采集日志（workspace id 已脱敏为 `****`）。
+- `app-entry.png`：入口页真机截图（权限与状态全部「已就绪」）。
