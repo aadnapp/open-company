@@ -1,0 +1,33 @@
+# 真机 /system/framework/framework.jar 里 AccessibilityService 的全局动作常量
+# 来源：adb pull /system/framework/framework.jar 后用 build-tools 35.0.0 的 dexdump 读取
+# 设备：Hisense_TV / Android 12 / SDK 31
+#
+# 标准 AOSP 只有 BACK(1)/HOME(2)/RECENTS(3)/NOTIFICATIONS(4)/QUICK_SETTINGS(5) 等；
+# 下面 DPAD_* / MENU / MEDIA_PLAY_PAUSE / VOLUME_* 是这台电视的厂商扩展，
+# android-34 SDK 里没有这些常量，代码里只能写数值（见 :core VendorGlobalActions）。
+
+常量                                       值
+GLOBAL_ACTION_BACK                       1
+GLOBAL_ACTION_HOME                       2
+GLOBAL_ACTION_RECENTS                    3
+GLOBAL_ACTION_NOTIFICATIONS              4
+GLOBAL_ACTION_QUICK_SETTINGS             5
+GLOBAL_ACTION_POWER_DIALOG               6
+GLOBAL_ACTION_TOGGLE_SPLIT_SCREEN        7
+GLOBAL_ACTION_LOCK_SCREEN                8
+GLOBAL_ACTION_TAKE_SCREENSHOT            9
+GLOBAL_ACTION_KEYCODE_HEADSETHOOK        10
+GLOBAL_ACTION_ACCESSIBILITY_BUTTON       11
+GLOBAL_ACTION_ACCESSIBILITY_BUTTON_CHOOSER 12
+GLOBAL_ACTION_ACCESSIBILITY_SHORTCUT     13
+GLOBAL_ACTION_ACCESSIBILITY_ALL_APPS     14
+GLOBAL_ACTION_DISMISS_NOTIFICATION_SHADE 15
+GLOBAL_ACTION_DPAD_UP                    16   <-- 厂商扩展（AOSP 无）
+GLOBAL_ACTION_DPAD_DOWN                  17   <-- 厂商扩展（AOSP 无）
+GLOBAL_ACTION_DPAD_LEFT                  18   <-- 厂商扩展（AOSP 无）
+GLOBAL_ACTION_DPAD_RIGHT                 19   <-- 厂商扩展（AOSP 无）
+GLOBAL_ACTION_DPAD_CENTER                20   <-- 厂商扩展（AOSP 无）
+GLOBAL_ACTION_MENU                       21   <-- 厂商扩展（AOSP 无）
+GLOBAL_ACTION_MEDIA_PLAY_PAUSE           22   <-- 厂商扩展（AOSP 无）
+GLOBAL_ACTION_VOLUME_UP                  25   <-- 厂商扩展（AOSP 无）
+GLOBAL_ACTION_VOLUME_DOWN                26   <-- 厂商扩展（AOSP 无）
