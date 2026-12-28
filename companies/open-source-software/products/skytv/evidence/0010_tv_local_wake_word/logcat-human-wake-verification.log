@@ -1,0 +1,46 @@
+12-28 12:18:57.201  2928  2928 I SkyTV/Service: Status overlay available=true
+12-28 12:19:02.179  2928  2928 I SkyTV/WakeWord: Local KWS ready wakeWord=你好小信 model=kws
+12-28 12:19:02.253  2928  2928 I SkyTV/Service: Key injector strategy=AccessibilityService primitives (fallback: Reflection InputManager.injectInputEvent) available=true accessibilityConnected=true reflectionInjectEvents=false
+12-28 12:19:02.258  2928  2928 I SkyTV/Service: Service started startId=1
+12-28 12:19:02.409  2928  2928 I SkyTV/Overlay: Status overlay shown
+12-28 12:19:12.296  2928  2928 I SkyTV/Service: Service started startId=2
+12-28 12:19:12.901  2928  3010 I SkyTV/WakeWord: Wake word detected keyword=你好小信
+12-28 12:19:13.309  2928  3010 I SkyTV/Session: Audio direct: establishing session
+12-28 12:19:13.763  2928  3172 I SkyTV/Session: Session established (audio direct)
+12-28 12:19:16.637  2928  2928 I SkyTV/WakeWord: Local KWS ready wakeWord=你好小信 model=kws
+12-28 12:19:17.361  2928  2928 I SkyTV/WakeWord: Wake word detected keyword=你好小信
+12-28 12:19:17.367  2928  2928 I SkyTV/Service: Wake selftest path=/data/local/tmp/wake_hello_pad.pcm frames=87 live=false awake=true
+12-28 12:19:17.465  2928  2928 I SkyTV/WakeWord: Local KWS released
+12-28 12:19:21.876  2928  3172 I SkyTV/Session: Cancelling pending action
+12-28 12:19:21.877  2928  3172 I SkyTV/Session: Speech started; cancelling pending action
+12-28 12:19:22.825  2928  3172 I SkyTV/Session: Speech ended
+12-28 12:19:22.984  2928  3172 I SkyTV/Session: Heard user speech: 你好，小。
+12-28 12:19:23.167  2928  3172 I SkyTV/Session: Model reply text: 你好
+12-28 12:19:23.176  2928  3172 I SkyTV/Session: Response finished
+12-28 12:19:23.178  2928  3172 I SkyTV/Session: Cancelling pending action
+12-28 12:19:23.178  2928  3172 I SkyTV/Session: Speech started; cancelling pending action
+12-28 12:19:23.852  2928  3172 I SkyTV/Session: Speech ended
+12-28 12:19:23.983  2928  3172 I SkyTV/Session: Heard user speech: 往右。
+12-28 12:19:24.407  2928  3172 I SkyTV/A11yInjector: Vendor global action key=RIGHT action=19 result=true
+12-28 12:19:24.418  2928  3172 I SkyTV/Session: Response finished
+12-28 12:19:25.461  2928  3172 I SkyTV/Session: Model reply text: 往右按了一下，焦点已经移到右边了。
+12-28 12:19:25.471  2928  3172 I SkyTV/Session: Response finished
+12-28 12:19:44.977  2928  3172 I SkyTV/Session: Cancelling pending action
+12-28 12:19:44.977  2928  3172 I SkyTV/Session: Speech started; cancelling pending action
+12-28 12:19:45.888  2928  3172 I SkyTV/Session: Speech ended
+12-28 12:19:46.026  2928  3172 I SkyTV/Session: Heard user speech: 你好，小。
+12-28 12:19:46.428  2928  3172 I SkyTV/Session: Model reply text: 你好
+12-28 12:19:46.432  2928  3172 I SkyTV/Session: Response finished
+12-28 12:19:54.829  2928  3172 I SkyTV/Session: Cancelling pending action
+12-28 12:19:54.829  2928  3172 I SkyTV/Session: Speech started; cancelling pending action
+12-28 12:19:55.635  2928  3172 I SkyTV/Session: Speech ended
+12-28 12:19:55.807  2928  3172 I SkyTV/Session: Heard user speech: 你好。
+12-28 12:19:55.856  2928  3172 I SkyTV/Session: Cancelling pending action
+12-28 12:19:55.856  2928  3172 I SkyTV/Session: Speech started; cancelling pending action
+12-28 12:19:56.608  2928  3172 I SkyTV/Session: Speech ended
+12-28 12:19:56.728  2928  3172 I SkyTV/Session: Heard user speech: 挑衅。
+12-28 12:19:57.245  2928  3172 I SkyTV/Session: Model reply text: 你好
+12-28 12:19:57.250  2928  3172 I SkyTV/Session: Response finished
+12-28 12:20:02.544  2928  2928 I SkyTV/Service: Wake window ended; closing cloud session and returning to wake listening
+12-28 12:20:02.546  2928  2928 I SkyTV/Session: Session closed: wake window ended
+12-28 12:20:02.597  2928  3172 I SkyTV/Session: Connection closed: wake window ended

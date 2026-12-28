@@ -1,58 +1,103 @@
-12-28 11:37:07.955  1286  1286 I SkyTV/App: SkyTV TV process started
-12-28 11:37:07.977  1286  1286 I SkyTV/Service: Status overlay available=false
-12-28 11:37:08.001  1286  1286 I SkyTV/Service: Bailian credentials source=/data/user/0/com.skytv.tv/files/skytv-env workspace=ws-fmvrgouu1vnl65hi
-12-28 11:37:08.001  1286  1286 I SkyTV/Service: Bailian config ready workspace=ws-fmvrgouu1vnl65hi
-12-28 11:37:08.089  1286  1286 W sherpa-onnx: /home/runner/work/sherpa-onnx/sherpa-onnx/sherpa-onnx/jni/keyword-spotter.cc:Java_com_k2fsa_sherpa_onnx_KeywordSpotter_newFromAsset:93
-12-28 11:37:08.089  1286  1286 W sherpa-onnx: config:
-12-28 11:37:08.089  1286  1286 W sherpa-onnx: KeywordSpotterConfig(feat_config=FeatureExtractorConfig(sampling_rate=16000, feature_dim=80, low_freq=20, high_freq=-400, dither=0, normalize_samples=True, snip_edges=False), model_config=OnlineModelConfig(transducer=OnlineTransducerModelConfig(encoder="kws/encoder-epoch-12-avg-2-chunk-16-left-64.int8.onnx", decoder="kws/decoder-epoch-12-avg-2-chunk-16-left-64.int8.onnx", joiner="kws/joiner-epoch-12-avg-2-chunk-16-left-64.int8.onnx"), paraformer=OnlineParaformerModelConfig(encoder="", decoder=""), wenet_ctc=OnlineWenetCtcModelConfig(model="", chunk_size=16, num_left_chunks=4), zipformer2_ctc=OnlineZipformer2CtcModelConfig(model=""), nemo_ctc=OnlineNeMoCtcModelConfig(model=""), t_one_ctc=OnlineToneCtcModelConfig(model=""), provider_config=ProviderConfig(device=0, provider="cpu", cuda_config=CudaConfig(cudnn_conv_algo_search=1), trt_config=TensorrtConfig(trt_max_workspace_size=2147483647, trt_max_partition_iterations=10, trt_min_subgraph_size=5, trt_fp16_enable="True", trt_detailed_build_log="False", t
-12-28 11:37:12.608  1286  1286 I SkyTV/WakeWord: Local KWS ready wakeWord=你好小信 model=kws
-12-28 11:37:12.684  1286  1286 I SkyTV/Audio: Capture started: api=AAudio rate=48000 ch=8 format=I16 sharing=Shared burst=960 state=Started request=48000Hz/8ch output=16000Hz/12ch/512frames/12288bytes
-12-28 11:37:12.691  1286  1286 I SkyTV/Service: Key injector strategy=AccessibilityService primitives (fallback: Reflection InputManager.injectInputEvent) available=true accessibilityConnected=false reflectionInjectEvents=false
-12-28 11:37:12.698  1286  1286 I SkyTV/Service: BLE whitelist not configured (sysprop skytv.ble.whitelist); skipping scan
-12-28 11:37:12.702  1286  1286 I SkyTV/Service: Service started startId=1
-12-28 11:37:12.705  1286  1286 I SkyTV/Service: Service started startId=2
-12-28 11:37:12.828  1286  1286 I SkyTV/Audio: Capture stopped
-12-28 11:37:13.558  1286  1286 I SkyTV/WakeWord: Wake word detected keyword=你好小信
-12-28 11:37:13.567  1286  1286 I SkyTV/Session: Audio direct: establishing session
-12-28 11:37:13.610  1286  1286 I SkyTV/Service: Wake selftest path=/data/local/tmp/wake_hello_pad.pcm frames=87 live=true awake=true
-12-28 11:37:13.614  1286  1286 E SkyTV/Overlay: Missing SYSTEM_ALERT_WINDOW permission; status overlay hidden; debug grant: adb shell appops set com.skytv.tv SYSTEM_ALERT_WINDOW allow
-12-28 11:37:13.617  1286  1286 E SkyTV/Overlay: Missing SYSTEM_ALERT_WINDOW permission; status overlay hidden; debug grant: adb shell appops set com.skytv.tv SYSTEM_ALERT_WINDOW allow
-12-28 11:37:13.618  1286  1286 E SkyTV/Overlay: Missing SYSTEM_ALERT_WINDOW permission; status overlay hidden; debug grant: adb shell appops set com.skytv.tv SYSTEM_ALERT_WINDOW allow
-12-28 11:37:14.026  1286  1327 I SkyTV/Session: Session established (audio direct)
-12-28 11:37:14.029  1286  1286 E SkyTV/Overlay: Missing SYSTEM_ALERT_WINDOW permission; status overlay hidden; debug grant: adb shell appops set com.skytv.tv SYSTEM_ALERT_WINDOW allow
-12-28 11:37:16.613  1286  1286 I SkyTV/Service: Wake live selftest finished; resuming microphone capture
-12-28 11:37:16.663  1286  1286 I SkyTV/Audio: Capture started: api=AAudio rate=48000 ch=8 format=I16 sharing=Shared burst=960 state=Started request=48000Hz/8ch output=16000Hz/12ch/512frames/12288bytes
-12-28 11:37:16.755  1286  1344 I SkyTV/Service: PCM capture frames=2 frameSamples=6144 frameBytes=12288 peak=47 elapsed=3s
-12-28 11:37:18.759  1286  1344 I SkyTV/Service: PCM capture frames=62 frameSamples=6144 frameBytes=12288 peak=74 elapsed=2s
-12-28 11:37:20.790  1286  1344 I SkyTV/Service: PCM capture frames=125 frameSamples=6144 frameBytes=12288 peak=79 elapsed=2s
-12-28 11:37:22.807  1286  1344 I SkyTV/Service: PCM capture frames=187 frameSamples=6144 frameBytes=12288 peak=64 elapsed=2s
-12-28 11:37:24.834  1286  1344 I SkyTV/Service: PCM capture frames=249 frameSamples=6144 frameBytes=12288 peak=42 elapsed=2s
-12-28 11:37:26.839  1286  1344 I SkyTV/Service: PCM capture frames=311 frameSamples=6144 frameBytes=12288 peak=86 elapsed=2s
-12-28 11:37:28.872  1286  1344 I SkyTV/Service: PCM capture frames=372 frameSamples=6144 frameBytes=12288 peak=51 elapsed=2s
-12-28 11:37:30.874  1286  1344 I SkyTV/Service: PCM capture frames=434 frameSamples=6144 frameBytes=12288 peak=50 elapsed=2s
-12-28 11:37:32.875  1286  1344 I SkyTV/Service: PCM capture frames=496 frameSamples=6144 frameBytes=12288 peak=77 elapsed=2s
-12-28 11:37:34.885  1286  1344 I SkyTV/Service: PCM capture frames=558 frameSamples=6144 frameBytes=12288 peak=68 elapsed=2s
-12-28 11:37:36.896  1286  1344 I SkyTV/Service: PCM capture frames=620 frameSamples=6144 frameBytes=12288 peak=75 elapsed=2s
-12-28 11:37:38.908  1286  1344 I SkyTV/Service: PCM capture frames=682 frameSamples=6144 frameBytes=12288 peak=44 elapsed=2s
-12-28 11:37:40.954  1286  1344 I SkyTV/Service: PCM capture frames=745 frameSamples=6144 frameBytes=12288 peak=50 elapsed=2s
-12-28 11:37:42.965  1286  1344 I SkyTV/Service: PCM capture frames=808 frameSamples=6144 frameBytes=12288 peak=59 elapsed=2s
-12-28 11:37:44.977  1286  1344 I SkyTV/Service: PCM capture frames=871 frameSamples=6144 frameBytes=12288 peak=56 elapsed=2s
-12-28 11:37:46.990  1286  1344 I SkyTV/Service: PCM capture frames=933 frameSamples=6144 frameBytes=12288 peak=62 elapsed=2s
-12-28 11:37:48.993  1286  1344 I SkyTV/Service: PCM capture frames=995 frameSamples=6144 frameBytes=12288 peak=61 elapsed=2s
-12-28 11:37:51.021  1286  1344 I SkyTV/Service: PCM capture frames=1058 frameSamples=6144 frameBytes=12288 peak=48 elapsed=2s
-12-28 11:37:53.030  1286  1344 I SkyTV/Service: PCM capture frames=1120 frameSamples=6144 frameBytes=12288 peak=47 elapsed=2s
-12-28 11:37:55.037  1286  1344 I SkyTV/Service: PCM capture frames=1182 frameSamples=6144 frameBytes=12288 peak=65 elapsed=2s
-12-28 11:37:57.046  1286  1344 I SkyTV/Service: PCM capture frames=1245 frameSamples=6144 frameBytes=12288 peak=54 elapsed=2s
-12-28 11:37:59.068  1286  1344 I SkyTV/Service: PCM capture frames=1307 frameSamples=6144 frameBytes=12288 peak=52 elapsed=2s
-12-28 11:38:01.085  1286  1344 I SkyTV/Service: PCM capture frames=1369 frameSamples=6144 frameBytes=12288 peak=55 elapsed=2s
-12-28 11:38:02.738  1286  1286 I SkyTV/Service: Wake window ended; closing cloud session and returning to wake listening
-12-28 11:38:02.739  1286  1286 I SkyTV/Session: Session closed: wake window ended
-12-28 11:38:02.742  1286  1286 E SkyTV/Overlay: Missing SYSTEM_ALERT_WINDOW permission; status overlay hidden; debug grant: adb shell appops set com.skytv.tv SYSTEM_ALERT_WINDOW allow
-12-28 11:38:02.744  1286  1286 E SkyTV/Overlay: Missing SYSTEM_ALERT_WINDOW permission; status overlay hidden; debug grant: adb shell appops set com.skytv.tv SYSTEM_ALERT_WINDOW allow
-12-28 11:38:02.791  1286  1327 I SkyTV/Session: Connection closed: wake window ended
-12-28 11:38:02.793  1286  1286 E SkyTV/Overlay: Missing SYSTEM_ALERT_WINDOW permission; status overlay hidden; debug grant: adb shell appops set com.skytv.tv SYSTEM_ALERT_WINDOW allow
-12-28 11:38:03.170  1286  1344 I SkyTV/Service: PCM capture frames=1429 frameSamples=6144 frameBytes=12288 peak=43 elapsed=2s
-12-28 11:38:05.187  1286  1344 I SkyTV/Service: PCM capture frames=1478 frameSamples=6144 frameBytes=12288 peak=58 elapsed=2s
-12-28 11:38:07.203  1286  1344 I SkyTV/Service: PCM capture frames=1524 frameSamples=6144 frameBytes=12288 peak=83 elapsed=2s
-12-28 11:38:09.233  1286  1344 I SkyTV/Service: PCM capture frames=1569 frameSamples=6144 frameBytes=12288 peak=60 elapsed=2s
-12-28 11:38:11.249  1286  1344 I SkyTV/Service: PCM capture frames=1616 frameSamples=6144 frameBytes=12288 peak=67 elapsed=2s
+12-28 12:18:57.093  2928  2928 I SkyTV/App: SkyTV TV process started
+12-28 12:18:57.120  2928  2928 I SkyTV/A11y: Accessibility service connected
+12-28 12:18:57.201  2928  2928 I SkyTV/Service: Status overlay available=true
+12-28 12:18:57.226  2928  2928 I SkyTV/Service: Bailian credentials source=/data/user/0/com.skytv.tv/files/skytv-env workspace=ws-fmvrgouu1vnl65hi
+12-28 12:18:57.226  2928  2928 I SkyTV/Service: Bailian config ready workspace=ws-fmvrgouu1vnl65hi
+12-28 12:18:57.305  2928  2928 W sherpa-onnx: /home/runner/work/sherpa-onnx/sherpa-onnx/sherpa-onnx/jni/keyword-spotter.cc:Java_com_k2fsa_sherpa_onnx_KeywordSpotter_newFromAsset:93
+12-28 12:18:57.305  2928  2928 W sherpa-onnx: config:
+12-28 12:18:57.305  2928  2928 W sherpa-onnx: KeywordSpotterConfig(feat_config=FeatureExtractorConfig(sampling_rate=16000, feature_dim=80, low_freq=20, high_freq=-400, dither=0, normalize_samples=True, snip_edges=False), model_config=OnlineModelConfig(transducer=OnlineTransducerModelConfig(encoder="kws/encoder-epoch-12-avg-2-chunk-16-left-64.int8.onnx", decoder="kws/decoder-epoch-12-avg-2-chunk-16-left-64.int8.onnx", joiner="kws/joiner-epoch-12-avg-2-chunk-16-left-64.int8.onnx"), paraformer=OnlineParaformerModelConfig(encoder="", decoder=""), wenet_ctc=OnlineWenetCtcModelConfig(model="", chunk_size=16, num_left_chunks=4), zipformer2_ctc=OnlineZipformer2CtcModelConfig(model=""), nemo_ctc=OnlineNeMoCtcModelConfig(model=""), t_one_ctc=OnlineToneCtcModelConfig(model=""), provider_config=ProviderConfig(device=0, provider="cpu", cuda_config=CudaConfig(cudnn_conv_algo_search=1), trt_config=TensorrtConfig(trt_max_workspace_size=2147483647, trt_max_partition_iterations=10, trt_min_subgraph_size=5, trt_fp16_enable="True", trt_detailed_build_log="False", t
+12-28 12:19:02.179  2928  2928 I SkyTV/WakeWord: Local KWS ready wakeWord=你好小信 model=kws
+12-28 12:19:02.251  2928  2928 I SkyTV/Audio: Capture started: api=AAudio rate=48000 ch=8 format=I16 sharing=Shared burst=960 state=Started request=48000Hz/8ch output=16000Hz/12ch/512frames/12288bytes
+12-28 12:19:02.253  2928  2928 I SkyTV/Service: Key injector strategy=AccessibilityService primitives (fallback: Reflection InputManager.injectInputEvent) available=true accessibilityConnected=true reflectionInjectEvents=false
+12-28 12:19:02.256  2928  2928 I SkyTV/Service: BLE whitelist not configured (sysprop skytv.ble.whitelist); skipping scan
+12-28 12:19:02.258  2928  2928 I SkyTV/Service: Service started startId=1
+12-28 12:19:02.409  2928  2928 I SkyTV/Overlay: Status overlay shown
+12-28 12:19:04.391  2928  3010 I SkyTV/Service: PCM capture frames=48 frameSamples=6144 frameBytes=12288 peak=48 elapsed=2s
+12-28 12:19:06.430  2928  3010 I SkyTV/Service: PCM capture frames=95 frameSamples=6144 frameBytes=12288 peak=78 elapsed=2s
+12-28 12:19:08.558  2928  3010 I SkyTV/Service: PCM capture frames=145 frameSamples=6144 frameBytes=12288 peak=61 elapsed=2s
+12-28 12:19:10.697  2928  3010 I SkyTV/Service: PCM capture frames=195 frameSamples=6144 frameBytes=12288 peak=44 elapsed=2s
+12-28 12:19:12.296  2928  2928 I SkyTV/Service: Service started startId=2
+12-28 12:19:12.301  2928  2928 W sherpa-onnx: /home/runner/work/sherpa-onnx/sherpa-onnx/sherpa-onnx/jni/keyword-spotter.cc:Java_com_k2fsa_sherpa_onnx_KeywordSpotter_newFromAsset:93
+12-28 12:19:12.301  2928  2928 W sherpa-onnx: config:
+12-28 12:19:12.301  2928  2928 W sherpa-onnx: KeywordSpotterConfig(feat_config=FeatureExtractorConfig(sampling_rate=16000, feature_dim=80, low_freq=20, high_freq=-400, dither=0, normalize_samples=True, snip_edges=False), model_config=OnlineModelConfig(transducer=OnlineTransducerModelConfig(encoder="kws/encoder-epoch-12-avg-2-chunk-16-left-64.int8.onnx", decoder="kws/decoder-epoch-12-avg-2-chunk-16-left-64.int8.onnx", joiner="kws/joiner-epoch-12-avg-2-chunk-16-left-64.int8.onnx"), paraformer=OnlineParaformerModelConfig(encoder="", decoder=""), wenet_ctc=OnlineWenetCtcModelConfig(model="", chunk_size=16, num_left_chunks=4), zipformer2_ctc=OnlineZipformer2CtcModelConfig(model=""), nemo_ctc=OnlineNeMoCtcModelConfig(model=""), t_one_ctc=OnlineToneCtcModelConfig(model=""), provider_config=ProviderConfig(device=0, provider="cpu", cuda_config=CudaConfig(cudnn_conv_algo_search=1), trt_config=TensorrtConfig(trt_max_workspace_size=2147483647, trt_max_partition_iterations=10, trt_min_subgraph_size=5, trt_fp16_enable="True", trt_detailed_build_log="False", t
+12-28 12:19:12.698  2928  3010 I SkyTV/Service: PCM capture frames=243 frameSamples=6144 frameBytes=12288 peak=194 elapsed=2s
+12-28 12:19:12.901  2928  3010 I SkyTV/WakeWord: Wake word detected keyword=你好小信
+12-28 12:19:13.309  2928  3010 I SkyTV/Session: Audio direct: establishing session
+12-28 12:19:13.763  2928  3172 I SkyTV/Session: Session established (audio direct)
+12-28 12:19:14.720  2928  3010 I SkyTV/Service: PCM capture frames=301 frameSamples=6144 frameBytes=12288 peak=41 elapsed=2s
+12-28 12:19:16.637  2928  2928 I SkyTV/WakeWord: Local KWS ready wakeWord=你好小信 model=kws
+12-28 12:19:16.727  2928  3010 I SkyTV/Service: PCM capture frames=363 frameSamples=6144 frameBytes=12288 peak=62 elapsed=2s
+12-28 12:19:17.361  2928  2928 I SkyTV/WakeWord: Wake word detected keyword=你好小信
+12-28 12:19:17.367  2928  2928 I SkyTV/Service: Wake selftest path=/data/local/tmp/wake_hello_pad.pcm frames=87 live=false awake=true
+12-28 12:19:17.465  2928  2928 I SkyTV/WakeWord: Local KWS released
+12-28 12:19:18.729  2928  3010 I SkyTV/Service: PCM capture frames=425 frameSamples=6144 frameBytes=12288 peak=50 elapsed=2s
+12-28 12:19:20.731  2928  3010 I SkyTV/Service: PCM capture frames=486 frameSamples=6144 frameBytes=12288 peak=51 elapsed=2s
+12-28 12:19:21.876  2928  3172 I SkyTV/Session: Cancelling pending action
+12-28 12:19:21.877  2928  3172 I SkyTV/Session: Speech started; cancelling pending action
+12-28 12:19:22.749  2928  3010 I SkyTV/Service: PCM capture frames=548 frameSamples=6144 frameBytes=12288 peak=108 elapsed=2s
+12-28 12:19:22.825  2928  3172 I SkyTV/Session: Speech ended
+12-28 12:19:22.984  2928  3172 I SkyTV/Session: Heard user speech: 你好，小。
+12-28 12:19:23.167  2928  3172 I SkyTV/Session: Model reply text: 你好
+12-28 12:19:23.176  2928  3172 I SkyTV/Session: Response finished
+12-28 12:19:23.178  2928  3172 I SkyTV/Session: Cancelling pending action
+12-28 12:19:23.178  2928  3172 I SkyTV/Session: Speech started; cancelling pending action
+12-28 12:19:23.852  2928  3172 I SkyTV/Session: Speech ended
+12-28 12:19:23.983  2928  3172 I SkyTV/Session: Heard user speech: 往右。
+12-28 12:19:24.407  2928  3172 I SkyTV/A11yInjector: Vendor global action key=RIGHT action=19 result=true
+12-28 12:19:24.418  2928  3172 I SkyTV/Session: Response finished
+12-28 12:19:24.776  2928  3010 I SkyTV/Service: PCM capture frames=608 frameSamples=6144 frameBytes=12288 peak=56 elapsed=2s
+12-28 12:19:25.461  2928  3172 I SkyTV/Session: Model reply text: 往右按了一下，焦点已经移到右边了。
+12-28 12:19:25.471  2928  3172 I SkyTV/Session: Response finished
+12-28 12:19:26.780  2928  3010 I SkyTV/Service: PCM capture frames=657 frameSamples=6144 frameBytes=12288 peak=61 elapsed=2s
+12-28 12:19:28.809  2928  3010 I SkyTV/Service: PCM capture frames=720 frameSamples=6144 frameBytes=12288 peak=50 elapsed=2s
+12-28 12:19:30.819  2928  3010 I SkyTV/Service: PCM capture frames=782 frameSamples=6144 frameBytes=12288 peak=59 elapsed=2s
+12-28 12:19:32.854  2928  3010 I SkyTV/Service: PCM capture frames=844 frameSamples=6144 frameBytes=12288 peak=71 elapsed=2s
+12-28 12:19:34.854  2928  3010 I SkyTV/Service: PCM capture frames=906 frameSamples=6144 frameBytes=12288 peak=94 elapsed=2s
+12-28 12:19:36.875  2928  3010 I SkyTV/Service: PCM capture frames=969 frameSamples=6144 frameBytes=12288 peak=55 elapsed=2s
+12-28 12:19:38.899  2928  3010 I SkyTV/Service: PCM capture frames=1030 frameSamples=6144 frameBytes=12288 peak=59 elapsed=2s
+12-28 12:19:40.913  2928  3010 I SkyTV/Service: PCM capture frames=1092 frameSamples=6144 frameBytes=12288 peak=50 elapsed=2s
+12-28 12:19:42.916  2928  3010 I SkyTV/Service: PCM capture frames=1154 frameSamples=6144 frameBytes=12288 peak=55 elapsed=2s
+12-28 12:19:44.927  2928  3010 I SkyTV/Service: PCM capture frames=1216 frameSamples=6144 frameBytes=12288 peak=139 elapsed=2s
+12-28 12:19:44.977  2928  3172 I SkyTV/Session: Cancelling pending action
+12-28 12:19:44.977  2928  3172 I SkyTV/Session: Speech started; cancelling pending action
+12-28 12:19:45.888  2928  3172 I SkyTV/Session: Speech ended
+12-28 12:19:46.026  2928  3172 I SkyTV/Session: Heard user speech: 你好，小。
+12-28 12:19:46.428  2928  3172 I SkyTV/Session: Model reply text: 你好
+12-28 12:19:46.432  2928  3172 I SkyTV/Session: Response finished
+12-28 12:19:46.929  2928  3010 I SkyTV/Service: PCM capture frames=1278 frameSamples=6144 frameBytes=12288 peak=51 elapsed=2s
+12-28 12:19:48.958  2928  3010 I SkyTV/Service: PCM capture frames=1340 frameSamples=6144 frameBytes=12288 peak=49 elapsed=2s
+12-28 12:19:50.985  2928  3010 I SkyTV/Service: PCM capture frames=1403 frameSamples=6144 frameBytes=12288 peak=50 elapsed=2s
+12-28 12:19:52.992  2928  3010 I SkyTV/Service: PCM capture frames=1464 frameSamples=6144 frameBytes=12288 peak=50 elapsed=2s
+12-28 12:19:54.829  2928  3172 I SkyTV/Session: Cancelling pending action
+12-28 12:19:54.829  2928  3172 I SkyTV/Session: Speech started; cancelling pending action
+12-28 12:19:55.005  2928  3010 I SkyTV/Service: PCM capture frames=1526 frameSamples=6144 frameBytes=12288 peak=160 elapsed=2s
+12-28 12:19:55.635  2928  3172 I SkyTV/Session: Speech ended
+12-28 12:19:55.807  2928  3172 I SkyTV/Session: Heard user speech: 你好。
+12-28 12:19:55.856  2928  3172 I SkyTV/Session: Cancelling pending action
+12-28 12:19:55.856  2928  3172 I SkyTV/Session: Speech started; cancelling pending action
+12-28 12:19:56.608  2928  3172 I SkyTV/Session: Speech ended
+12-28 12:19:56.728  2928  3172 I SkyTV/Session: Heard user speech: 挑衅。
+12-28 12:19:57.046  2928  3010 I SkyTV/Service: PCM capture frames=1589 frameSamples=6144 frameBytes=12288 peak=49 elapsed=2s
+12-28 12:19:57.245  2928  3172 I SkyTV/Session: Model reply text: 你好
+12-28 12:19:57.250  2928  3172 I SkyTV/Session: Response finished
+12-28 12:19:59.047  2928  3010 I SkyTV/Service: PCM capture frames=1651 frameSamples=6144 frameBytes=12288 peak=77 elapsed=2s
+12-28 12:20:01.049  2928  3010 I SkyTV/Service: PCM capture frames=1712 frameSamples=6144 frameBytes=12288 peak=56 elapsed=2s
+12-28 12:20:02.544  2928  2928 I SkyTV/Service: Wake window ended; closing cloud session and returning to wake listening
+12-28 12:20:02.546  2928  2928 I SkyTV/Session: Session closed: wake window ended
+12-28 12:20:02.597  2928  3172 I SkyTV/Session: Connection closed: wake window ended
+12-28 12:20:03.075  2928  3010 I SkyTV/Service: PCM capture frames=1770 frameSamples=6144 frameBytes=12288 peak=46 elapsed=2s
+12-28 12:20:05.204  2928  3010 I SkyTV/Service: PCM capture frames=1818 frameSamples=6144 frameBytes=12288 peak=46 elapsed=2s
+12-28 12:20:07.224  2928  3010 I SkyTV/Service: PCM capture frames=1867 frameSamples=6144 frameBytes=12288 peak=52 elapsed=2s
+12-28 12:20:09.241  2928  3010 I SkyTV/Service: PCM capture frames=1913 frameSamples=6144 frameBytes=12288 peak=409 elapsed=2s
+12-28 12:20:11.249  2928  3010 I SkyTV/Service: PCM capture frames=1958 frameSamples=6144 frameBytes=12288 peak=65 elapsed=2s
+12-28 12:20:13.269  2928  3010 I SkyTV/Service: PCM capture frames=2007 frameSamples=6144 frameBytes=12288 peak=48 elapsed=2s
+12-28 12:20:15.300  2928  3010 I SkyTV/Service: PCM capture frames=2052 frameSamples=6144 frameBytes=12288 peak=53 elapsed=2s
+12-28 12:20:17.396  2928  3010 I SkyTV/Service: PCM capture frames=2098 frameSamples=6144 frameBytes=12288 peak=66 elapsed=2s
+12-28 12:20:19.546  2928  3010 I SkyTV/Service: PCM capture frames=2148 frameSamples=6144 frameBytes=12288 peak=73 elapsed=2s
+12-28 12:20:21.571  2928  3010 I SkyTV/Service: PCM capture frames=2197 frameSamples=6144 frameBytes=12288 peak=60 elapsed=2s
+12-28 12:20:23.582  2928  3010 I SkyTV/Service: PCM capture frames=2239 frameSamples=6144 frameBytes=12288 peak=52 elapsed=2s
+12-28 12:20:25.590  2928  3010 I SkyTV/Service: PCM capture frames=2287 frameSamples=6144 frameBytes=12288 peak=51 elapsed=2s
+12-28 12:20:27.599  2928  3010 I SkyTV/Service: PCM capture frames=2331 frameSamples=6144 frameBytes=12288 peak=46 elapsed=2s
+12-28 12:20:29.613  2928  3010 I SkyTV/Service: PCM capture frames=2378 frameSamples=6144 frameBytes=12288 peak=77 elapsed=2s
+12-28 12:20:31.646  2928  3010 I SkyTV/Service: PCM capture frames=2425 frameSamples=6144 frameBytes=12288 peak=32 elapsed=2s
+12-28 12:20:33.661  2928  3010 I SkyTV/Service: PCM capture frames=2472 frameSamples=6144 frameBytes=12288 peak=51 elapsed=2s
