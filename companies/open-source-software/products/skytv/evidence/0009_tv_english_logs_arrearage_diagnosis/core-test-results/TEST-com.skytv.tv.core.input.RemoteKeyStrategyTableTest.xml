@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.skytv.tv.core.input.RemoteKeyStrategyTableTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-12-28T02:29:54.980Z" hostname="whole-QiTianM415-N000" time="0.018">
+  <properties/>
+  <testcase name="四个方向键走节点树焦点移动" classname="com.skytv.tv.core.input.RemoteKeyStrategyTableTest" time="0.004"/>
+  <testcase name="菜单键在这台设备上没有等价能力" classname="com.skytv.tv.core.input.RemoteKeyStrategyTableTest" time="0.0"/>
+  <testcase name="确认键走焦点节点点击" classname="com.skytv.tv.core.input.RemoteKeyStrategyTableTest" time="0.0"/>
+  <testcase name="契约里十个键都有落法" classname="com.skytv.tv.core.input.RemoteKeyStrategyTableTest" time="0.001"/>
+  <testcase name="方向键有朝向 其余没有" classname="com.skytv.tv.core.input.RemoteKeyStrategyTableTest" time="0.002"/>
+  <testcase name="音量走系统音量接口" classname="com.skytv.tv.core.input.RemoteKeyStrategyTableTest" time="0.001"/>
+  <testcase name="返回与主页走无障碍全局动作" classname="com.skytv.tv.core.input.RemoteKeyStrategyTableTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.skytv.tv.core.asr.AsrLogFileIdentityTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-28T02:29:54.396Z" hostname="whole-QiTianM415-N000" time="0.073">
+  <properties/>
+  <testcase name="文件不存在时身份为 null" classname="com.skytv.tv.core.asr.AsrLogFileIdentityTest" time="0.052"/>
+  <testcase name="同一个文件两次取到的身份一致" classname="com.skytv.tv.core.asr.AsrLogFileIdentityTest" time="0.002"/>
+  <testcase name="轮转改名后新建文件身份不同 用于识别轮转" classname="com.skytv.tv.core.asr.AsrLogFileIdentityTest" time="0.012"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

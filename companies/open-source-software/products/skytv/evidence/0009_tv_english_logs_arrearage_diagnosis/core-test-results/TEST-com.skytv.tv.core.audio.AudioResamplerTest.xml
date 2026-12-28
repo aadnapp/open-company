@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.skytv.tv.core.audio.AudioResamplerTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-28T02:29:54.804Z" hostname="whole-QiTianM415-N000" time="0.122">
+  <properties/>
+  <testcase name="48k 转 16k 后帧数按比例减少" classname="com.skytv.tv.core.audio.AudioResamplerTest" time="0.02"/>
+  <testcase name="超出奈奎斯特频率的高频不会混叠到输出" classname="com.skytv.tv.core.audio.AudioResamplerTest" time="0.051"/>
+  <testcase name="空输入返回空输出" classname="com.skytv.tv.core.audio.AudioResamplerTest" time="0.0"/>
+  <testcase name="多声道重采样保持通道数与交错顺序" classname="com.skytv.tv.core.audio.AudioResamplerTest" time="0.02"/>
+  <testcase name="重采样后保留输入频率成分" classname="com.skytv.tv.core.audio.AudioResamplerTest" time="0.029"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
