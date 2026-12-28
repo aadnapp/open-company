@@ -35,14 +35,23 @@
 | `streaming-zipformer-ctc-multi-zh-hans-int8-2023-12-13` | 71.3 MB | 超预算 |
 | `streaming-zipformer-bilingual-zh-en-2023-02-20` | ~198 MB | 超预算（可用内存 163 MB） |
 
+### 5. 锚点稳定性与 OCR 条件（`anchor-stability-stats.txt`）
+- 首页 94 节点里 **37 个有 resource-id，全部属于插件框架 `com.ju.juui.Plugin_Plat`**；`content-desc` **0 个**（只有 12 个 `text`）。
+- id 天然分两类：**稳定结构位 10 个**（`homepage_layout_home`、`homepage_header_container`、`homepage_tab_viewpager`、`rv_tab_list`、`header_icon`、`normal_title`、`normal_msg`…）与**运营模板位 10 个**（`template_dynamic_single_card_1/2`、`template_multi_first..eighth_card`，首页「年终大促！赠移动端月卡10选1」就挂在这类位上）；其余 17 个是内容相关的半稳定 id。
+- 结论：运营位「位置会变」可按 id 前缀隔离——路径只走稳定锚点，运营位不作路径依赖。
+- **无 GMS**（`pm list packages` 无 GMS/Play 服务）→ ML Kit OCR 的按需下载不可用；系统无 Tesseract/OCR 库 → 视觉兜底只能自带 ONNX OCR（约 15 MB）+ 1080p 帧（约 6 MB），在 163 MB 可用内存下需重算，且 `MediaProjection` 令牌尚未验证。
+
 ## 结论
 技术上可行，但只适合做「确定性指令的本地快通道」，不宜整体替代云端大模型：
 1. 离线 ASR 装得下（25–26 MB），但要把音频管线的 CPU/内存开销压下去才腾得出推理余量；
 2. 四向树不能纯几何推导（55–77% 可解析），且方向动作本来就不需要树；
-3. 固定命令集只覆盖确定性遥控动作，开放意图（「找那个纪录片」）无法覆盖。
+3. 固定命令集只覆盖确定性遥控动作，开放意图（「找那个纪录片」）无法覆盖；
+4. 运营位变化靠 **resource-id 前缀分级 + 运行时页面模型 + 页面指纹自愈** 隔离；跨应用多步靠 **步骤 DSL + 逐步断言 + 失败降级链**，机制见评估文档第 7 节。
+
 推荐形态是分层：本地 KWS → 本地确定性通道 → 云端语义通道兜底。决定性实验 E1（ASR 上机测 RTF/内存）、E2（音频管线 native 化后的 CPU）、E3（邻接表正确率）见评估文档第 5 节。
 
 ## 未做
 - 未把 ASR 模型装到电视实测 RTF（E1、E2 未做）；
 - 未在多应用上验证邻接表正确率（E3 未做）；
+- 未做 OCR 视觉兜底的可行性实测；
 - 未改任何产品代码。
