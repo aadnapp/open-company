@@ -8,7 +8,8 @@
 
 产品现状：
 - **Weband**：实际在研，固件里程碑 M0、M1 已完成，下一步 M2（BLE 控制协议）。
-- **OpenCompare**：只作参考模板，不做实际运营。它的任务文件（盯盘、发版、实测、回帖关单）保留作写法示例，不挂 cron，晚间盘点也不对账。
+- **OpenCompare**：只作参考模板，不做实际运营。它的任务文件（盯盘、发版、实测、回帖关单）保留作写法示例，不挂 cron，晚间盘点也不对账。（「只作参考模板 / 写法示例」已被 2026-12-24 公司准则第二十二节的「产品间不互相参考引用」取代，原因是不再允许把其它产品当作做法模板；仍不运营、不登记。）
+- **SkyTV**（2026-12-24 新建）：把 `/home/whole/data/src/skyphone` 改造成用国内合适的大模型在国内电视上运行（电视系统代码可修改）；仓库 `https://github.com/aadnapp/skytv`，工作目录 `/home/whole/data/src/skytv`；按公司准则第二十二节与其它产品完全隔离。
 
 ---
 
@@ -98,8 +99,8 @@ cd /home/whole/data/src/open-company/scripts/report && python3 build_digests.py 
 | GitHub CLI 2.103.3 | `~/.local/bin/gh` | `gh --version` |
 | Node 24（guard 脚本需要 ≥18） | `~/.nvm/versions/node/v24.16.0/bin` | 系统自带 `/usr/bin/node` 是 v10，**不能用** |
 | pyserial 3.5 | 用户 site-packages | `python3 -c "import serial; print(serial.__version__)"` |
-| arm-none-eabi-gcc 14.2.1 | `~/.sifli/tools/arm-none-eabi-gcc/14.2.1` | 由 SiFli SDK 安装 |
-| sftool 0.2.5 | `~/.sifli/tools/sftool/0.2.5/sftool` | 由 SiFli SDK 安装 |
+| arm-none-eabi-gcc 14.2.1 | `~/.sifli/tools/arm-none-eabi-gcc/14.2.1` | 由设备厂商 SDK 安装 |
+| sftool 0.2.5 | `~/.sifli/tools/sftool/0.2.5/sftool` | 由设备厂商 SDK 安装 |
 | jadx 1.5.1（APK 反编译，需 Java ≥11，当前 OpenJDK 21） | `~/tools/jadx/jadx-1.5.1/bin/jadx`（安装包 zip 在 `~/tools/jadx/jadx-1.5.1.zip`） | `~/tools/jadx/jadx-1.5.1/bin/jadx --version`。反编译时加 `JAVA_OPTS="-Xmx2g"`，输出放持久目录，多版本依次跑（规则见公司 `AGENTS.md` 第七节） |
 | Gradle 8.14.2 | `~/tools/gradle-8.14.2/bin/gradle` | `~/tools/gradle-8.14.2/bin/gradle --version` |
 | Android NDK r27d（27.3.13750724，自建原生库用，如 sherpa-onnx AAR） | `/home/whole/data/tools/android-ndk-r27d`（`ANDROID_NDK_HOME` 指向它；旧版 `android-ndk-r21` 同目录，默认不用；`Sdk/ndk` 下没有，别去那里找） | `cat /home/whole/data/tools/android-ndk-r27d/source.properties`；`/home/whole/data/tools/android-ndk-r27d/toolchains/llvm/prebuilt/linux-x86_64/bin/clang --version` |
@@ -201,7 +202,7 @@ cron 场次里 Agent 是用 `--trust-all-tools --trust-workspace` 启动的，�
 受控写（只读默认）：每个 `tasks/*.md` 的 frontmatter `writes` 字段是本次被授权的写作用域，缺省=只读（只允许写本场 digest 与任务正文点名的证据文件）。`run-task.sh` 会把这条规则注入无人值守 prompt；作用域之外（如盯盘任务去改源码、QA 任务去发版）一律不做，需要就把完整命令交给用户。校验由 `scripts/validate-tasks.mjs` 保证声明合法。注意这是流程约束而非沙箱硬隔离，仍需 `KIRO_TRUST_FLAGS` 与技术护栏配合。
 
 ### 本机内存与交换区（2026-11-19）
-- 物理内存 7.7 GB；交换区 `/swapfile` **8 GB**（2026-11-19 从 2 GB 扩容，`/etc/fstab` 第 12 行开机自动挂载，不用改）。
+- 物理内存 15.9 GB（2026-12-25 `free -m` 实测 15896 MB；2026-11-19 记录的 7.7 GB 已过期，以此为准）；交换区 `/swapfile` **8 GB**（2026-11-19 从 2 GB 扩容，`/etc/fstab` 第 12 行开机自动挂载，不用改）。
 - 原因：2026-11-18 18:44 内存与 2 GB 交换全满（3 个 `java` 约 4 GB、Kiro 约 1.7 GB 等），系统卡死约 10 分钟后重启，正在跑的无人值守采样中断、`/tmp` 被开机清理（证据 Weband `evidence/digest.md` 0051 一节）。
 - 挂长时间无人值守任务时：不要同时在别的会话里跑 jadx 之类的大 Java 工具（要跑就加 `-Xmx2g`）；需要留到第二天看的中间文件不要放 `/tmp`。
 - 扩容命令（备查）：`sudo swapoff /swapfile && sudo fallocate -l 8G /swapfile && sudo chmod 600 /swapfile && sudo mkswap /swapfile && sudo swapon /swapfile`，用 `swapon --show` 核对。
@@ -225,7 +226,7 @@ cron 场次里 Agent 是用 `--trust-all-tools --trust-workspace` 启动的，�
 | Weband 构建烧录基线 | `#task-firmware-build-flash` | 板名、串口、应用目录 |
 | Weband 功能移植 | `#task-firmware-port` | 里程碑编号、板名、要实现的行为 |
 
-OpenCompare 的 `#task-*` 只作参考模板，不要实际触发。
+OpenCompare 的 `#task-*` 只作参考模板，不要实际触发（「参考模板」口径已被 2026-12-24 公司准则第二十二节取代）。
 
 ---
 
@@ -452,7 +453,7 @@ sudo modprobe -r btusb && sudo modprobe btusb
 
 ### 6.10 固件 OTA（M5，经 BLE）
 
-走 SiFli SDK 自带的离线包 DFU（与参考设备 V1 同一条路）：手机经 SiFli 串口传输服务（UUID `00000000-0000-0000-6473-5f696c666973`）发包，板子存进 `dfu_download_region`（0x780000，1152 KB），重启进 `dfu.bin`（0x720000）安装，再重启进新固件。安装中掉电后能恢复（2026-12-02 Nano 实测五轮通过，靠 SDK 下载区安装标记，证据 Weband `evidence/0147_fw2_ota_session_nano/`；V1 掉电没测）。
+走设备厂商 SDK 自带的离线包 DFU（与参考设备 V1 同一条路）：手机经设备厂商串口传输服务（UUID `00000000-0000-0000-6473-5f696c666973`）发包，板子存进 `dfu_download_region`（0x780000，1152 KB），重启进 `dfu.bin`（0x720000）安装，再重启进新固件。安装中掉电后能恢复（2026-12-02 Nano 实测五轮通过，靠 SDK 下载区安装标记，证据 Weband `evidence/0147_fw2_ota_session_nano/`；V1 掉电没测）。
 
 - **必须先开窗**：只有已鉴权的连接发过 `{"type":"arm_ota"}`，并且在 5 分钟窗口内，板子才接收升级包。没开窗时 START 被拒（`USER_REJECT`），下载区不擦；传输中窗口过期，END 被拒、不安装。开放模式（未配对）下 `arm_ota` 也会被拒，要先配对。
 - **离线包不签名、不加密**，开窗闸门是唯一防线。不要把 `arm_ota` 的鉴权要求放宽。
@@ -492,7 +493,7 @@ sudo modprobe -r btusb && sudo modprobe btusb
 | 夜间日志全是 `gh ETIMEDOUT` | 本机 23:30–09:00 断网 | 需要联网的任务不要排在这个时段 |
 | `KIRO_API_KEY not set`（退出码 78） | env 文件没填或没权限读 | 见 3.2 |
 | 烧录 `sftool` 连不上 | 串口被占用，或板子没接好 | 先查 `fuser`；重新插拔 USB-C 后看 `ls /dev/ttyUSB*` |
-| 手机重启后 `adb connect <手机IP>:5555` 被拒绝 | OPPO PCLM10 是 Android 9，没有无线调试；无线 adb 靠 USB 里 `adb tcpip 5555` 打开，手机重启后失效，改 `persist.adb.tcp.port` 需要 root | 重启后先用 USB 连一次，执行 `adb -s <序列号> tcpip 5555`，拔线后 `adb connect <手机IP>:5555`；`adb tcpip` 会重启 adbd，别在 `adb install` 或抓日志进行中执行；路由器给手机做 DHCP 固定 IP；长时间实测直接用 USB |
+| 手机重启后 `adb connect <手机IP>:5555` 被拒绝 | 目标手机 目标手机 是 Android 9，没有无线调试；无线 adb 靠 USB 里 `adb tcpip 5555` 打开，手机重启后失效，改 `persist.adb.tcp.port` 需要 root | 重启后先用 USB 连一次，执行 `adb -s <序列号> tcpip 5555`，拔线后 `adb connect <手机IP>:5555`；`adb tcpip` 会重启 adbd，别在 `adb install` 或抓日志进行中执行；路由器给手机做 DHCP 固定 IP；长时间实测直接用 USB |
 | `sftool` 探测后串口出现 `msh >`，有 `burn_*`、`is_driver_mode` 命令，`fw` 报 not found | `--after no_reset` 把芯片留在下载 stub，不是固件坏了 | 在 msh 里 `reboot`；以后探测一律带 `--after soft_reset`（2026-12-18，证据 `0220`） |
 | 串口 0 字节、`sftool` 连不上芯片，V1 板没有指示灯 | 电池深度放电（2026-12-17 实测 3472 mV 后失联），不是固件坏 | 接充电器充约 1 小时再读串口；用 `fw`、扫描广播名判断状态，不看灯 |
 | `whoopsie` 长时间 100% CPU | 卡在上传 `/var/crash` 里的大崩溃报告 | 见第 4 节「whoopsie 占满 CPU」 |

@@ -6,7 +6,7 @@
 
 ## 一、角色与承载
 - **BLE 设备 = GATT Server（Peripheral）**：本地唤醒词检测、Opus 编码、按键/唤醒指令发起。**状态注（第四次拍板）**：本地唤醒词与 Opus 编码对应 BLE 语音承载，暂不实现；按键指令发起仍有效。
-- **电视 = GATT Client（Central）**：`BluetoothGatt` 扫描并连接 BLE 设备，发现服务/特征，订阅 Notify、写 `ctrl`；承担屏幕采集、遥控器 `KeyEvent` 注入，以及**（暂不启用）**语音上行转发至百炼 Realtime。
+- **电视 = GATT Client（Central）**：`BluetoothGatt` 扫描并连接 BLE 设备，发现服务/特征，订阅 Notify、写 `ctrl`；承担屏幕采集、遥控器 `KeyEvent` 注入，以及**（暂不启用）**语音上行转发至云端 Realtime 服务。
 - **承载内容**：BLE 链路只传 Opus 低码率语音与按键/会话控制，不传屏幕画面（画面由电视侧采集上送云端）；模型播报初版由电视本机扬声器输出。**状态注（第四次拍板）**：Opus 语音承载暂不启用；按键/会话控制、不传屏幕画面、电视扬声器播报仍有效。
 
 ## 二、GATT 服务与特征（128-bit UUID，已固定）
@@ -38,7 +38,7 @@
 > 本节及 `OPUS_FRAME`、`WAKE` 后发音频的时序**状态为暂不启用**（2026-12-24 第四次拍板答复：BLE 设备传送语音暂不用），条款保留在契约里不改；以本文件开头「状态注」与 `docs/research-2026-12-24.md` 7.7 节为准。
 - **编码**：Opus，16 kbps 目标码率，20 ms 帧长，单声道；设备算力不足时可降至 8–12 kbps（双方按 `version` 约定档位，本版默认 16 kbps）。
 - **`type = 0x04`（OPUS_FRAME）**：`payload` 为一帧 Opus 数据，`len` 为字节数（16 kbps / 20 ms 约 40 字节）。
-- 电视侧把 Opus 解码为 16 kHz、16-bit、单声道 PCM，按 100 ms 分块 base64 后经 `input_audio_buffer.append` 送百炼 Realtime；若后续确认百炼支持 opus 输入则可直接透传。
+- 电视侧把 Opus 解码为 16 kHz、16-bit、单声道 PCM，按 100 ms 分块 base64 后经 `input_audio_buffer.append` 送云端 Realtime 服务；若后续确认云端语音服务支持 opus 输入则可直接透传。
 - 会话未启动时设备不发送 `audio_opus`；电视收到非会话期音频帧直接丢弃并回 `STATUS(NO_SESSION)`。
 
 ## 五、控制帧（`ctrl`）
@@ -55,7 +55,7 @@
 | `0x06` | STATUS | 双方 | 1 字节状态码 + 可选信息 | 会话状态回执 |
 | `0x07` | ERROR | 双方 | 1 字节错误码 | 协议或会话错误 |
 
-- 电视收到 `WAKE` 后建立百炼 WebSocket 会话，成功后向 `ctrl` 写 `STATUS(SESSION_READY)`；设备收到就绪后才开始发 `OPUS_FRAME`。**状态注（第四次拍板）**：`WAKE`→`OPUS_FRAME` 音频上行时序暂不启用；`WAKE`/`SESSION_START`/`STATUS(SESSION_READY)` 作为控制通道语义保留，实际会话建立改由 ASR 结果驱动。
+- 电视收到 `WAKE` 后建立云端语音服务 WebSocket 会话，成功后向 `ctrl` 写 `STATUS(SESSION_READY)`；设备收到就绪后才开始发 `OPUS_FRAME`。**状态注（第四次拍板）**：`WAKE`→`OPUS_FRAME` 音频上行时序暂不启用；`WAKE`/`SESSION_START`/`STATUS(SESSION_READY)` 作为控制通道语义保留，实际会话建立改由 ASR 结果驱动。
 - 会话结束条件（任一触发）：`SESSION_STOP`、空闲 30–60 s 无语音/无动作、连续错误 ≥2 次。错误重试不超过 2 次，之后写根因换方案（公司准则第二节第 4 条「禁止跑到绿为止」）。
 
 ## 六、遥控器键码（`KEY` 的 payload）
@@ -73,6 +73,13 @@
 | `0x17` | 音量+ | `KEYCODE_VOLUME_UP` |
 | `0x18` | 音量- | `KEYCODE_VOLUME_DOWN` |
 | `0x19` | 菜单 | `KEYCODE_MENU` |
+| `0x1A` | 设置 | `KEYCODE_SETTINGS` |
+| `0x1B` | 麦克风 | 设备自定义键 1330（`GLOBAL_ACTION_MIC`） |
+| `0x1C` | 设备自定义键 4293 | 设备自定义键 4293（`GLOBAL_ACTION_KEY_4293`） |
+| `0x1D` | 设备自定义键 4388 | 设备自定义键 4388（`GLOBAL_ACTION_KEY_4388`） |
+| `0x1E` | 数字 1 | `KEYCODE_1` |
+| `0x1F` | 数字 6 | `KEYCODE_6` |
+| `0x20` | 数字 9 | `KEYCODE_9` |
 
 `STATUS` 状态码、`ERROR` 错误码与原因码的具体取值在实现阶段按本文件扩展并同步更新（改协议先改本文件）。
 
@@ -81,5 +88,5 @@
 - 绑定信息、令牌存电视系统安全存储或本机私有位置，仓库内只写变量名与 `****`（公司准则第六节），不写真实值。
 
 ## 八、两侧测试与提交边界
-- 固件侧与电视端各自带本协议的编解码单测（含帧边界、MTU 降级、未知 type、键码映射），一侧测试失败不影响另一侧；联调在真机做，证据写进产品 `evidence/NNNN_`。**状态注（第四次拍板）**：音频承载相关用例（Opus 帧、MTU 降级、音频上行时序）随该部分暂不启用，本轮只做控制通道用例。
+- 固件侧与电视端各自带本协议的编解码单测（含帧边界、MTU 降级、未知 type、键码映射），一侧测试失败不影响另一侧；联调在真机做，证据写进代码仓 `/home/whole/data/src/skytv/evidence/NNNN_`。**状态注（第四次拍板）**：音频承载相关用例（Opus 帧、MTU 降级、音频上行时序）随该部分暂不启用，本轮只做控制通道用例。
 - 一次提交只改一侧的代码（文档与证据除外）；联调所需的两侧改动分两个提交，提交说明互相写明对应提交号（公司准则第九节口径）。
