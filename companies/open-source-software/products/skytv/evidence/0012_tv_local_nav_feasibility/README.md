@@ -41,6 +41,12 @@
 - 结论：运营位「位置会变」可按 id 前缀隔离——路径只走稳定锚点，运营位不作路径依赖。
 - **无 GMS**（`pm list packages` 无 GMS/Play 服务）→ ML Kit OCR 的按需下载不可用；系统无 Tesseract/OCR 库 → 视觉兜底只能自带 ONNX OCR（约 15 MB）+ 1080p 帧（约 6 MB），在 163 MB 可用内存下需重算，且 `MediaProjection` 令牌尚未验证。
 
+### 5. 干扰层实测：登录墙是原生界面，广告未观察到（`login-wall-node-dump.xml`、`shot-login-wall.png`、`shot-content-detail.png`、`shot-home-page.png`）
+- 点首页「登录同步账号历史」→ **原生**登录页（54 节点，全属 `com.jamdeo.tv.vod`）：`account_select_list_layout` 内「手机验证码登录」「微信扫码登录」；右侧 `phone_num_edit`/`edit_text` + **自绘数字键盘** `keyboard_grid`/`focus_layout`/`content_text`（1-9、清空、0、删除）；底部「获取验证码」「账号密码登录」。
+- 结论：登录墙**可识别**（用结构 id 断言），但**不可自动过**（需手机号+验证码/扫码）→ 交用户；且本机输入是自绘键盘，第 7.4 节的 `ACTION_SET_TEXT` 不适用，应按 `content_text` 节点逐个点数字。
+- 内容详情页有「开通影视VIP」按钮 → 付费墙同理交用户。点内容卡 2 s 内直接进详情页，**未观察到开屏广告**（机制仍要留）。
+- **意外发现**：我们自己的状态悬浮球浮在页面顶部中间，遮挡了登录页标题与详情页顶部 → 做视觉兜底（截图+OCR）前必须临时隐藏 overlay 或裁掉顶部。
+
 ## 结论
 技术上可行，但只适合做「确定性指令的本地快通道」，不宜整体替代云端大模型：
 1. 离线 ASR 装得下（25–26 MB），但要把音频管线的 CPU/内存开销压下去才腾得出推理余量；
