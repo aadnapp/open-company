@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.skytv.tv.core.input.VendorGlobalActionsTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-28T03:36:58.950Z" hostname="whole-QiTianM415-N000" time="0.002">
+  <properties/>
+  <testcase name="音量对应厂商音量全局动作" classname="com.skytv.tv.core.input.VendorGlobalActionsTest" time="0.001"/>
+  <testcase name="四个方向键对应厂商方向键全局动作" classname="com.skytv.tv.core.input.VendorGlobalActionsTest" time="0.0"/>
+  <testcase name="十个契约键都有落法" classname="com.skytv.tv.core.input.VendorGlobalActionsTest" time="0.0"/>
+  <testcase name="动作号与真机 framework 读到的数值一致" classname="com.skytv.tv.core.input.VendorGlobalActionsTest" time="0.0"/>
+  <testcase name="返回与主页走标准全局动作 不占厂商动作号" classname="com.skytv.tv.core.input.VendorGlobalActionsTest" time="0.0"/>
+  <testcase name="确认键对应 DPAD_CENTER 菜单键对应 MENU" classname="com.skytv.tv.core.input.VendorGlobalActionsTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
