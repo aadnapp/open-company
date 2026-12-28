@@ -16,6 +16,7 @@ open-source-software/
 │   ├── daily-patrol/                # 团队级日常巡检（每晚 21:00 盘点进度、提炼跨产品通用经验）
 │   └── computer/                    # 团队级通用桌面操作班次（按指令执行系统级 GUI 交互）
 └── products/
+    ├── skytv/                       # 用国内大模型在国内电视上运行（改造 skyphone，电视系统代码可修改；仓库 github.com/aadnapp/skytv，工作目录 ~/data/src/skytv）
     ├── weband/                      # SF32LB52 硬件固件复刻（Productfile.yaml、AGENTS.md、projects/firmware/tasks/ 2 条按需任务）
     └── open-compare/
         ├── Productfile.yaml         # 绑定 OpenCompare 代码仓库与运营项目分组
